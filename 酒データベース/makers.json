@@ -1,0 +1,1790 @@
+[
+  {
+    "maker_id": "MK-001",
+    "name": "まさひろ酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "糸満市",
+    "country": "日本",
+    "lat": 26.1246,
+    "lng": 127.6656,
+    "official_url": "https://shop.masahiro.co.jp/",
+    "verified_url": true,
+    "description": "明治16年創業、沖縄県糸満市の泡盛メーカー。「島唄」や古酒などを製造。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "島唄"
+    ]
+  },
+  {
+    "maker_id": "MK-002",
+    "name": "まるき葡萄酒株式会社",
+    "region": "長野・中部",
+    "prefecture": "山梨県",
+    "city": "甲州市勝沼町",
+    "country": "日本",
+    "lat": 35.654,
+    "lng": 138.7185,
+    "official_url": "https://marukiwine.shop/?mode=sk",
+    "verified_url": true,
+    "description": "山梨県甲州市勝沼町の現存最古のワイナリー。「ラ・フィーユ」「レゾン」「まるきブラン／ルージュ」などを醸造。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 8,
+    "sample_products": [
+      "LA FEUILLE(ラ フィーユ)",
+      "LA FEUILLE TRESOR(ラ フィーユ トレゾワ)",
+      "RAISON ROUGE(レゾン ルージュ)",
+      "RAISON KOSHU(レゾン 甲州)"
+    ]
+  },
+  {
+    "maker_id": "MK-003",
+    "name": "アサヒビール",
+    "region": "大手メーカー",
+    "prefecture": "東京都",
+    "city": "墨田区",
+    "country": "日本",
+    "lat": 35.7089,
+    "lng": 139.7997,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「スーパードライ」「クリスタルドライ」「WILKINSON GIN」などを製造。",
+    "categories": [
+      "スピリッツ",
+      "ビール・発泡酒"
+    ],
+    "product_count": 5,
+    "sample_products": [
+      "アサヒスーパードライ 生ジョッキ缶",
+      "アサヒスーパードライ",
+      "アサヒスーパードライ クリスタルドライ",
+      "WILKINSON GIN"
+    ]
+  },
+  {
+    "maker_id": "MK-004",
+    "name": "オリオンビール",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "豊見城市",
+    "country": "日本",
+    "lat": 26.183,
+    "lng": 127.6744,
+    "official_url": null,
+    "verified_url": false,
+    "description": "沖縄県を代表するビールメーカー。「オリオン・ザ・ドラフト」などを製造。",
+    "categories": [
+      "ビール・発泡酒"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "オリオン・ザ・ドラフト"
+    ]
+  },
+  {
+    "maker_id": "MK-005",
+    "name": "カンパリグループ",
+    "region": "海外メーカー",
+    "prefecture": "アメリカ",
+    "city": "ケンタッキー州",
+    "country": "アメリカ",
+    "lat": 38.0342,
+    "lng": -84.9001,
+    "official_url": null,
+    "verified_url": false,
+    "description": "ケンタッキー・バーボン「WILD TURKEY」などを展開。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "WILD TURKEY"
+    ]
+  },
+  {
+    "maker_id": "MK-006",
+    "name": "キリンディスティラリー",
+    "region": "長野・中部",
+    "prefecture": "静岡県",
+    "city": "御殿場市",
+    "country": "日本",
+    "lat": 35.2912,
+    "lng": 138.9401,
+    "official_url": null,
+    "verified_url": false,
+    "description": "富士御殿場蒸溜所を擁し、「富士」「富士山麓」を製造。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "富士山麓",
+      "富士（グレーンウイスキー）",
+      "富士（モルトウイスキー）"
+    ]
+  },
+  {
+    "maker_id": "MK-007",
+    "name": "キリンビール",
+    "region": "大手メーカー",
+    "prefecture": "東京都",
+    "city": "中野区",
+    "country": "日本",
+    "lat": 35.7074,
+    "lng": 139.6638,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「一番搾り」「ラガー」「晴れ風」「淡麗」「スプリングバレー」「氷結」などを製造。",
+    "categories": [
+      "チューハイ・RTD",
+      "ビール・発泡酒"
+    ],
+    "product_count": 14,
+    "sample_products": [
+      "スプリングバレー 豊潤",
+      "キリンラガービール",
+      "キリン 一番搾り",
+      "キリンビール 晴れ風"
+    ]
+  },
+  {
+    "maker_id": "MK-008",
+    "name": "サクラオB&D",
+    "region": "関西・その他",
+    "prefecture": "広島県",
+    "city": "廿日市市",
+    "country": "日本",
+    "lat": 34.3498,
+    "lng": 132.3312,
+    "official_url": null,
+    "verified_url": false,
+    "description": "広島県廿日市市の酒類メーカー。シングルモルト「戸河内」などを手がける。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "戸河内"
+    ]
+  },
+  {
+    "maker_id": "MK-009",
+    "name": "サッポロビール",
+    "region": "大手メーカー",
+    "prefecture": "東京都",
+    "city": "渋谷区",
+    "country": "日本",
+    "lat": 35.6425,
+    "lng": 139.7139,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「黒ラベル」「エビス」「濃いめのレモンサワー」「男梅サワー」などを製造。",
+    "categories": [
+      "チューハイ・RTD",
+      "ビール・発泡酒"
+    ],
+    "product_count": 6,
+    "sample_products": [
+      "サッポロ生ビール 黒ラベル",
+      "プレミアムエビスビール",
+      "濃いめのレモンサワー",
+      "男梅サワー"
+    ]
+  },
+  {
+    "maker_id": "MK-010",
+    "name": "サントリー",
+    "region": "大手メーカー",
+    "prefecture": "東京都",
+    "city": "港区",
+    "country": "日本",
+    "lat": 35.6762,
+    "lng": 139.7405,
+    "official_url": null,
+    "verified_url": false,
+    "description": "ウイスキー（角瓶・ローヤル・知多等）、プレミアム・モルツ、翠ジン、ほろよい、ストロングゼロなど幅広く展開。",
+    "categories": [
+      "ウイスキー",
+      "スピリッツ",
+      "チューハイ・RTD",
+      "ビール・発泡酒",
+      "ブランデー",
+      "リキュール・割材"
+    ],
+    "product_count": 31,
+    "sample_products": [
+      "ザ・プレミアム・モルツ",
+      "金麦",
+      "ほろよい 白ぶどう",
+      "ほろよい もも"
+    ]
+  },
+  {
+    "maker_id": "MK-011",
+    "name": "サントリー（ビームサントリー）",
+    "region": "海外メーカー",
+    "prefecture": "アメリカ",
+    "city": "ケンタッキー州",
+    "country": "アメリカ",
+    "lat": 37.8393,
+    "lng": -84.27,
+    "official_url": null,
+    "verified_url": false,
+    "description": "バーボン「JIM BEAM」「Maker's Mark」などを展開するグループ。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "JIM BEAM BLACK",
+      "Maker's Mark"
+    ]
+  },
+  {
+    "maker_id": "MK-012",
+    "name": "チョーヤ梅酒",
+    "region": "関西・その他",
+    "prefecture": "大阪府",
+    "city": "羽曳野市",
+    "country": "日本",
+    "lat": 34.5579,
+    "lng": 135.6058,
+    "official_url": null,
+    "verified_url": false,
+    "description": "大阪府羽曳野市に本社を置く梅酒専門メーカー。「ウメッシュ」シリーズを展開。",
+    "categories": [
+      "チューハイ・RTD"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "ウメッシュ プレミアム"
+    ]
+  },
+  {
+    "maker_id": "MK-013",
+    "name": "ディアジオ",
+    "region": "海外メーカー",
+    "prefecture": "イギリス",
+    "city": "スコットランド",
+    "country": "イギリス",
+    "lat": 55.9533,
+    "lng": -3.1883,
+    "official_url": null,
+    "verified_url": false,
+    "description": "英国の大手酒類企業。「Dimple 12」「WHITE HORSE」「BELL'S」などを展開。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "Dimple 12",
+      "WHITE HORSE",
+      "BELL'S"
+    ]
+  },
+  {
+    "maker_id": "MK-014",
+    "name": "ハイランドパーク",
+    "region": "海外メーカー",
+    "prefecture": "イギリス",
+    "city": "オークニー諸島",
+    "country": "イギリス",
+    "lat": 58.969,
+    "lng": -2.9554,
+    "official_url": null,
+    "verified_url": false,
+    "description": "スコットランド最北端オークニー諸島の蒸溜所。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "HIGHLANDPARK 12"
+    ]
+  },
+  {
+    "maker_id": "MK-015",
+    "name": "バカルディ",
+    "region": "海外メーカー",
+    "prefecture": "イギリス",
+    "city": "イングランド",
+    "country": "イギリス",
+    "lat": 51.2362,
+    "lng": -1.3217,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「BOMBAY SAPPHIRE」ジンなどを展開する世界的大手スピリッツ企業。",
+    "categories": [
+      "スピリッツ"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "BOMBAY SAPPHIRE"
+    ]
+  },
+  {
+    "maker_id": "MK-016",
+    "name": "フジクレール",
+    "region": "長野・中部",
+    "prefecture": "山梨県",
+    "city": "甲州市勝沼町",
+    "country": "日本",
+    "lat": 35.6525,
+    "lng": 138.716,
+    "official_url": "https://fujiclairwine.jp/",
+    "verified_url": true,
+    "description": "1963年設立、山梨県甲州市勝沼町のワイナリー。「峡東」「隼山」「ナイアガラ」などを手がける。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 4,
+    "sample_products": [
+      "峡東",
+      "隼山",
+      "Vie Reflet(ヴィ・ルフレ)",
+      "ナイアガラ"
+    ]
+  },
+  {
+    "maker_id": "MK-017",
+    "name": "ヘリオス酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "名護市",
+    "country": "日本",
+    "lat": 26.5515,
+    "lng": 127.9682,
+    "official_url": "https://www.helios-syuzo.co.jp/",
+    "verified_url": true,
+    "description": "1961年創業、沖縄県名護市の酒造。古酒「くら」やスピリッツ、ビールを展開。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "くら"
+    ]
+  },
+  {
+    "maker_id": "MK-018",
+    "name": "ポルモス・ワルシャワ等",
+    "region": "海外メーカー",
+    "prefecture": "ポーランド",
+    "city": "ワルシャワ",
+    "country": "ポーランド",
+    "lat": 52.2297,
+    "lng": 21.0122,
+    "official_url": null,
+    "verified_url": false,
+    "description": "世界最高峰クラスの度数（96%）を誇るスピリタスを製造。",
+    "categories": [
+      "スピリッツ"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "SPIRYTUS REKTYFIKOWANY"
+    ]
+  },
+  {
+    "maker_id": "MK-019",
+    "name": "三和酒類",
+    "region": "九州",
+    "prefecture": "大分県",
+    "city": "宇佐市",
+    "country": "日本",
+    "lat": 33.5318,
+    "lng": 131.349,
+    "official_url": "https://www.iichiko.co.jp/",
+    "verified_url": true,
+    "description": "大分県宇佐市の酒類メーカー。本格麦焼酎「いいちこ」シリーズを展開。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 8,
+    "sample_products": [
+      "いいちこ",
+      "いいちこ 深薫",
+      "いいちこ 全麹",
+      "いいちこ スーパー"
+    ]
+  },
+  {
+    "maker_id": "MK-020",
+    "name": "三岳酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "屋久島町",
+    "country": "日本",
+    "lat": 30.422,
+    "lng": 130.562,
+    "official_url": null,
+    "verified_url": false,
+    "description": "屋久島の蔵元。銘酒「三岳」「屋久の島」で著名。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "三岳",
+      "屋久の島"
+    ]
+  },
+  {
+    "maker_id": "MK-021",
+    "name": "不明（要確認）",
+    "region": "要確認",
+    "prefecture": "未設定",
+    "city": "未設定",
+    "country": "不明",
+    "lat": null,
+    "lng": null,
+    "official_url": null,
+    "verified_url": false,
+    "description": "元データに記載がなく、メーカー特定が未完了の銘柄群。詳細確認後に更新予定。",
+    "categories": [
+      "スピリッツ",
+      "チューハイ・RTD",
+      "ワイン",
+      "泡盛",
+      "焼酎"
+    ],
+    "product_count": 27,
+    "sample_products": [
+      "烏龍割り",
+      "赤芋黒麹",
+      "玉響の恋",
+      "夏茜"
+    ]
+  },
+  {
+    "maker_id": "MK-022",
+    "name": "不明（要確認：ラ・ロスカ）",
+    "region": "海外メーカー",
+    "prefecture": "スペイン",
+    "city": "カヴァ産地",
+    "country": "スペイン",
+    "lat": 41.425,
+    "lng": 1.785,
+    "official_url": null,
+    "verified_url": false,
+    "description": "スペイン産スパークリングワイン（CAVA）。生産者・輸入元の詳細を要確認。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "LA ROSCA(ラ・ロスカ）"
+    ]
+  },
+  {
+    "maker_id": "MK-023",
+    "name": "久米島の久米仙",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "久米島町",
+    "country": "日本",
+    "lat": 26.3514,
+    "lng": 126.7689,
+    "official_url": "https://www.k-kumesen.co.jp/",
+    "verified_url": true,
+    "description": "沖縄県久米島の泡盛酒造所。「久米島の久米仙」を展開。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "久米島の久米仙"
+    ]
+  },
+  {
+    "maker_id": "MK-024",
+    "name": "二階堂酒造",
+    "region": "九州",
+    "prefecture": "大分県",
+    "city": "日出町",
+    "country": "日本",
+    "lat": 33.3727,
+    "lng": 131.5313,
+    "official_url": "https://nikaido-shuzo.co.jp/",
+    "verified_url": true,
+    "description": "大分県日出町の蔵元。「大分むぎ焼酎 二階堂」「吉四六」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "二階堂",
+      "二階堂 吉四六"
+    ]
+  },
+  {
+    "maker_id": "MK-025",
+    "name": "佐藤酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "霧島市",
+    "country": "日本",
+    "lat": 31.8253,
+    "lng": 130.7385,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県霧島市の蔵元。銘柄「佐藤 黒」で全国的に人気。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "佐藤 黒"
+    ]
+  },
+  {
+    "maker_id": "MK-026",
+    "name": "光酒造",
+    "region": "九州",
+    "prefecture": "福岡県",
+    "city": "粕屋町",
+    "country": "日本",
+    "lat": 33.6122,
+    "lng": 130.4832,
+    "official_url": null,
+    "verified_url": false,
+    "description": "福岡県糟屋郡の蔵元。「博多小女郎」シリーズを製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "博多小女郎 オーガメ",
+      "博多小女郎 吟醸磨き＜壺＞"
+    ]
+  },
+  {
+    "maker_id": "MK-027",
+    "name": "八重泉酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "石垣市",
+    "country": "日本",
+    "lat": 24.3448,
+    "lng": 124.1572,
+    "official_url": null,
+    "verified_url": false,
+    "description": "石垣島の泡盛酒造所。直火請福や「八重泉」で知られる。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "八重泉"
+    ]
+  },
+  {
+    "maker_id": "MK-028",
+    "name": "土屋酒造店",
+    "region": "長野・中部",
+    "prefecture": "長野県",
+    "city": "佐久市",
+    "country": "日本",
+    "lat": 36.2456,
+    "lng": 138.481,
+    "official_url": "https://kamenoumi.com/",
+    "verified_url": true,
+    "description": "信州佐久の蔵元。伝承の古式醸法と新技術を調和させた「亀の海」「茜さす」を醸造。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 17,
+    "sample_products": [
+      "茜さすヌヴォー",
+      "亀の海 旨口純米",
+      "亀の海 純米吟醸",
+      "亀の海 純米吟醸 夕やけ小やけ"
+    ]
+  },
+  {
+    "maker_id": "MK-029",
+    "name": "壱岐の蔵酒造",
+    "region": "九州",
+    "prefecture": "長崎県",
+    "city": "壱岐市",
+    "country": "日本",
+    "lat": 33.7885,
+    "lng": 129.6968,
+    "official_url": null,
+    "verified_url": false,
+    "description": "長崎県壱岐市の麦焼酎蔵。「壱岐っ娘 Deluxe」などを製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "壱岐っ娘 Deluxe"
+    ]
+  },
+  {
+    "maker_id": "MK-030",
+    "name": "大口酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "伊佐市",
+    "country": "日本",
+    "lat": 32.054,
+    "lng": 130.605,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県伊佐市の蔵元。「黒伊佐錦」で知られる。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "黒伊佐錦"
+    ]
+  },
+  {
+    "maker_id": "MK-031",
+    "name": "大山酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "伊佐市",
+    "country": "日本",
+    "lat": 32.0622,
+    "lng": 130.6143,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県伊佐市の蔵元。「伊佐大泉」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "伊佐 大泉"
+    ]
+  },
+  {
+    "maker_id": "MK-032",
+    "name": "大海酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "鹿屋市",
+    "country": "日本",
+    "lat": 31.372,
+    "lng": 130.845,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県鹿屋市の蔵元。フルーティーな芋焼酎「海」で知られる。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "海"
+    ]
+  },
+  {
+    "maker_id": "MK-033",
+    "name": "大関",
+    "region": "関西・その他",
+    "prefecture": "兵庫県",
+    "city": "西宮市",
+    "country": "日本",
+    "lat": 34.7285,
+    "lng": 135.349,
+    "official_url": null,
+    "verified_url": false,
+    "description": "兵庫県西宮市（灘五郷）に本社を置く大手日本酒メーカー。「ワンカップ大関」の元祖。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "大関 ワンカップ"
+    ]
+  },
+  {
+    "maker_id": "MK-034",
+    "name": "奄美大島開運酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "宇検村（奄美大島）",
+    "country": "日本",
+    "lat": 28.2923,
+    "lng": 129.247,
+    "official_url": null,
+    "verified_url": false,
+    "description": "奄美大島の黒糖焼酎蔵。音響熟成「れんと」で知られる。",
+    "categories": [
+      "黒糖焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "れんと"
+    ]
+  },
+  {
+    "maker_id": "MK-035",
+    "name": "姫泉酒造",
+    "region": "九州",
+    "prefecture": "宮崎県",
+    "city": "日之影町",
+    "country": "日本",
+    "lat": 32.6584,
+    "lng": 131.3879,
+    "official_url": "https://www.himeizumi.co.jp/",
+    "verified_url": true,
+    "description": "天保二年（1831年）創業、宮崎県日之影町の蔵元。「御幣」「紫空」「紅雲」「七代目姫野」「天保二年」を醸造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 12,
+    "sample_products": [
+      "御幣（赤）",
+      "御幣 無濾過原酒壺",
+      "MUGI 御幣",
+      "七代目姫野"
+    ]
+  },
+  {
+    "maker_id": "MK-036",
+    "name": "宝酒造",
+    "region": "関西・その他",
+    "prefecture": "京都府",
+    "city": "京都市伏見区",
+    "country": "日本",
+    "lat": 34.9332,
+    "lng": 135.7615,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「宝焼酎」「ホワイトタカラ」「一刻者」などを製造・販売する総合酒類メーカー。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 4,
+    "sample_products": [
+      "一刻者 赤",
+      "宝",
+      "ホワイトタカラ"
+    ]
+  },
+  {
+    "maker_id": "MK-037",
+    "name": "宮坂醸造",
+    "region": "長野・中部",
+    "prefecture": "長野県",
+    "city": "諏訪市",
+    "country": "日本",
+    "lat": 36.0462,
+    "lng": 138.1174,
+    "official_url": "https://www.masumi.co.jp/",
+    "verified_url": true,
+    "description": "信州諏訪の蔵元で7号酵母発祥の地。日本酒「真澄」や粕取り焼酎「真澄 SUMI」を手がける。",
+    "categories": [
+      "日本酒",
+      "焼酎"
+    ],
+    "product_count": 8,
+    "sample_products": [
+      "真澄 秋あがり",
+      "真澄 奥伝寒造り",
+      "真澄 辛口 ゴールド",
+      "真澄 しぼりたて 生原酒"
+    ]
+  },
+  {
+    "maker_id": "MK-038",
+    "name": "小正醸造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "日置市",
+    "country": "日本",
+    "lat": 31.6388,
+    "lng": 130.3358,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県日置市の蔵元。樽熟成米焼酎「メローコヅル」シリーズを手がける。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "メローコヅル磨",
+      "メローコヅル エクセレンス"
+    ]
+  },
+  {
+    "maker_id": "MK-039",
+    "name": "小澤酒造",
+    "region": "関東・多摩",
+    "prefecture": "東京都",
+    "city": "青梅市",
+    "country": "日本",
+    "lat": 35.8065,
+    "lng": 139.193,
+    "official_url": "https://www.sawanoi-sake.com/",
+    "verified_url": true,
+    "description": "東京都青梅市沢井で「澤乃井」を醸す東京最大級の酒蔵。酒蔵見学やきき酒処、澤乃井園も併設。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 10,
+    "sample_products": [
+      "澤乃井 凰",
+      "澤乃井 辛口",
+      "澤乃井 純米 生酒",
+      "澤乃井 蒼天 原酒"
+    ]
+  },
+  {
+    "maker_id": "MK-040",
+    "name": "小野酒造店",
+    "region": "長野・中部",
+    "prefecture": "長野県",
+    "city": "辰野町",
+    "country": "日本",
+    "lat": 35.984,
+    "lng": 137.9896,
+    "official_url": "https://yoakemae-ono.com/",
+    "verified_url": true,
+    "description": "標高810m、霧訪山の名水と長野県産美山錦・金紋錦などで「夜明け前」を醸す蔵元。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 18,
+    "sample_products": [
+      "夜明け前",
+      "夜明け前 純米吟醸 生一本 しずくどり",
+      "夜明け前 純米吟醸 山恵錦",
+      "夜明け前 純米吟醸 金紋錦"
+    ]
+  },
+  {
+    "maker_id": "MK-041",
+    "name": "山梨発酵工場株式会社",
+    "region": "長野・中部",
+    "prefecture": "山梨県",
+    "city": "甲州市（要確認）",
+    "country": "日本",
+    "lat": 35.656,
+    "lng": 138.723,
+    "official_url": null,
+    "verified_url": false,
+    "description": "山梨県内のワイン醸造関連表記（「いろ甲州」はまるき葡萄酒系銘柄として流通）。詳細は要確認。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 9,
+    "sample_products": [
+      "甲州シュールリー・オレンジ-辛口-",
+      "甲州シュールリー仕込み-辛口-",
+      "いろグラン甲州",
+      "いろ甲州"
+    ]
+  },
+  {
+    "maker_id": "MK-042",
+    "name": "山梨銘醸",
+    "region": "長野・中部",
+    "prefecture": "山梨県",
+    "city": "北杜市",
+    "country": "日本",
+    "lat": 35.8141,
+    "lng": 138.3292,
+    "official_url": "https://www.sake-shichiken.co.jp/",
+    "verified_url": true,
+    "description": "1750年創業、山梨県北杜市白州町で「七賢」を醸造。南アルプスの名水と地元契約米を使い、スパークリング日本酒でも著名。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 12,
+    "sample_products": [
+      "七賢 大中屋",
+      "七賢 風凛美山",
+      "七賢 甘酸辛苦渋",
+      "七賢 空ノ彩"
+    ]
+  },
+  {
+    "maker_id": "MK-043",
+    "name": "幸蔵酒造",
+    "region": "九州",
+    "prefecture": "宮崎県",
+    "city": "串間市",
+    "country": "日本",
+    "lat": 31.4648,
+    "lng": 131.2292,
+    "official_url": "https://www.kouzou-shuzou.co.jp/",
+    "verified_url": true,
+    "description": "大正八年（1919年）創業、宮崎県串間市の蔵元。素焼きのかめ壺仕込みで「幸蔵」などを製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "幸蔵"
+    ]
+  },
+  {
+    "maker_id": "MK-044",
+    "name": "房の露",
+    "region": "九州",
+    "prefecture": "熊本県",
+    "city": "多良木町",
+    "country": "日本",
+    "lat": 32.2663,
+    "lng": 130.9333,
+    "official_url": null,
+    "verified_url": false,
+    "description": "熊本県球磨郡多良木町の蔵元。シェリー樽熟成米焼酎「黄金郷」などを製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "黄金郷"
+    ]
+  },
+  {
+    "maker_id": "MK-045",
+    "name": "日本コカ・コーラ",
+    "region": "大手メーカー",
+    "prefecture": "東京都",
+    "city": "渋谷区",
+    "country": "日本",
+    "lat": 35.6619,
+    "lng": 139.708,
+    "official_url": null,
+    "verified_url": false,
+    "description": "レモンサワー専門ブランド「檸檬堂」を展開。",
+    "categories": [
+      "チューハイ・RTD"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "檸檬堂"
+    ]
+  },
+  {
+    "maker_id": "MK-046",
+    "name": "月桂冠",
+    "region": "関西・その他",
+    "prefecture": "京都府",
+    "city": "京都市伏見区",
+    "country": "日本",
+    "lat": 34.9306,
+    "lng": 135.7582,
+    "official_url": "https://www.gekkeikan.co.jp/",
+    "verified_url": true,
+    "description": "1637年（寛永14年）京都・伏見で創業した大手日本酒メーカー。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "月桂冠"
+    ]
+  },
+  {
+    "maker_id": "MK-047",
+    "name": "有限会社タケダワイナリー",
+    "region": "甲信越・東北",
+    "prefecture": "山形県",
+    "city": "上山市",
+    "country": "日本",
+    "lat": 38.149,
+    "lng": 140.258,
+    "official_url": "https://takeda-wine.co.jp/",
+    "verified_url": true,
+    "description": "山形県上山市の老舗ワイナリー。デラウェアやマスカット・ベーリーAを使った日本ワインで高い評価。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "TAKEDAWINERY",
+      "KOANA(小穴)"
+    ]
+  },
+  {
+    "maker_id": "MK-048",
+    "name": "本坊酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "鹿児島市",
+    "country": "日本",
+    "lat": 31.5602,
+    "lng": 130.5581,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県の総合酒類メーカー。芋焼酎「貴匠蔵」などを展開。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "貴匠蔵"
+    ]
+  },
+  {
+    "maker_id": "MK-049",
+    "name": "東京八王子蒸留所",
+    "region": "関東・多摩",
+    "prefecture": "東京都",
+    "city": "八王子市",
+    "country": "日本",
+    "lat": 35.6376,
+    "lng": 139.2981,
+    "official_url": "https://www.hachioji-distillery.jp/",
+    "verified_url": true,
+    "description": "2022年オープン、東京都八王子市椚田町のクラフトジン蒸溜所。「トーキョーハチオウジン」や「TOKYO SPICE GIN」を製造。",
+    "categories": [
+      "スピリッツ"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "TOKYO SPICE GIN",
+      "TOKYO HACHIO GIN"
+    ]
+  },
+  {
+    "maker_id": "MK-050",
+    "name": "東酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "鹿児島市",
+    "country": "日本",
+    "lat": 31.5966,
+    "lng": 130.5571,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島市の蔵元。代表銘柄「七窪」などを醸造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "七窪"
+    ]
+  },
+  {
+    "maker_id": "MK-051",
+    "name": "林酒造場",
+    "region": "長野・中部",
+    "prefecture": "富山県",
+    "city": "朝日町",
+    "country": "日本",
+    "lat": 36.9427,
+    "lng": 137.5597,
+    "official_url": null,
+    "verified_url": false,
+    "description": "富山県朝日町の酒蔵。五百万石などを使った銘酒「林」を手がける。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "林 五百万石"
+    ]
+  },
+  {
+    "maker_id": "MK-052",
+    "name": "株式会社ドメーヌレゾン",
+    "region": "甲信越・東北",
+    "prefecture": "北海道",
+    "city": "中富良野町",
+    "country": "日本",
+    "lat": 43.385,
+    "lng": 142.442,
+    "official_url": "https://domaine-raison.com/company.html",
+    "verified_url": true,
+    "description": "北海道空知郡中富良野町の「やぎとつくるワイナリー」。シャルドネやバローンシリーズなどを醸造。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "BALLON BLANC(バローンブラン)",
+      "BALLON ZWEIGELTREBE(バローンツヴァイゲルトレーベ)",
+      "DOMAINE RAISON 中富良野シャルドネ"
+    ]
+  },
+  {
+    "maker_id": "MK-053",
+    "name": "株式会社岩の原葡萄園",
+    "region": "甲信越・東北",
+    "prefecture": "新潟県",
+    "city": "上越市",
+    "country": "日本",
+    "lat": 37.0815,
+    "lng": 138.288,
+    "official_url": "https://www.iwanohara.sgn.ne.jp/company/index.html",
+    "verified_url": true,
+    "description": "1890年（明治23年）創業、新潟県上越市の老舗ワイナリー。「日本のワインぶどうの父」川上善兵衛が創業し、マスカット・ベーリーAやブラック・クイーンを生み出した。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 5,
+    "sample_products": [
+      "岩の原ワイン マスカット・ベリーA",
+      "岩の原ワイン ブラック・クイーン",
+      "善（白）",
+      "善（赤）"
+    ]
+  },
+  {
+    "maker_id": "MK-054",
+    "name": "比嘉酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "読谷村",
+    "country": "日本",
+    "lat": 26.4258,
+    "lng": 127.7347,
+    "official_url": null,
+    "verified_url": false,
+    "description": "沖縄県読谷村の泡盛酒造所。「残波」および古酒「海の彩」を製造。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "海の彩"
+    ]
+  },
+  {
+    "maker_id": "MK-055",
+    "name": "沖縄県酒造協同組合",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "那覇市",
+    "country": "日本",
+    "lat": 26.2124,
+    "lng": 127.6791,
+    "official_url": null,
+    "verified_url": false,
+    "description": "沖縄県内の泡盛酒造所が加盟する協同組合。「海乃邦」「紺碧」などを販売。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 7,
+    "sample_products": [
+      "紺碧 GOLD",
+      "海乃邦 十五年貯蔵古酒",
+      "海乃邦 KOHAKU",
+      "海乃邦 十年貯蔵"
+    ]
+  },
+  {
+    "maker_id": "MK-056",
+    "name": "濱田酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "いちき串木野市",
+    "country": "日本",
+    "lat": 31.7165,
+    "lng": 130.2683,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県いちき串木野市の蔵元。「大魔王」などを製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "大魔王"
+    ]
+  },
+  {
+    "maker_id": "MK-057",
+    "name": "玉泉堂酒造店",
+    "region": "長野・中部",
+    "prefecture": "岐阜県",
+    "city": "養老町",
+    "country": "日本",
+    "lat": 35.2912,
+    "lng": 136.5553,
+    "official_url": "https://www.gyokusendo.jp/product-list/0/0/normal",
+    "verified_url": true,
+    "description": "岐阜県養老町の酒蔵。「美濃菊」「醴泉」のほか、みりんやウイスキーも製造。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "美濃菊 隠し大吟醸"
+    ]
+  },
+  {
+    "maker_id": "MK-058",
+    "name": "瑞泉酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "那覇市首里",
+    "country": "日本",
+    "lat": 26.2165,
+    "lng": 127.7176,
+    "official_url": "https://www.zuisen.co.jp/",
+    "verified_url": true,
+    "description": "首里城に近い琉球泡盛の老舗酒蔵。古酒の評価が高く「瑞泉」「翔ブラック」などを製造。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "瑞泉",
+      "瑞泉 御酒 うさき",
+      "瑞泉 翔ブラック"
+    ]
+  },
+  {
+    "maker_id": "MK-059",
+    "name": "田中屋酒造店",
+    "region": "長野・中部",
+    "prefecture": "長野県",
+    "city": "飯山市",
+    "country": "日本",
+    "lat": 36.8517,
+    "lng": 138.3666,
+    "official_url": "https://www.mizuo.co.jp/",
+    "verified_url": true,
+    "description": "長野県最北・豪雪地の奥信濃（飯山市）で「水尾」を醸す蔵元。土地の水と米にこだわった酒造り。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 14,
+    "sample_products": [
+      "水尾 TraditionalClassic（温故知新）",
+      "水尾 薫雪 金紋錦",
+      "水尾 辛口",
+      "水尾 辛口 吟醸"
+    ]
+  },
+  {
+    "maker_id": "MK-060",
+    "name": "田村酒造場",
+    "region": "関東・多摩",
+    "prefecture": "東京都",
+    "city": "福生市",
+    "country": "日本",
+    "lat": 35.7443,
+    "lng": 139.3218,
+    "official_url": "https://www.tamurashuzojo.com/product/list",
+    "verified_url": true,
+    "description": "東京都福生市の酒蔵。代表銘柄「嘉泉」「田むら」で知られ、秩父奥多摩の伏流水で丁寧に仕込む。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 10,
+    "sample_products": [
+      "高尾 嘉泉 純米吟醸",
+      "高尾 嘉泉 特別本醸",
+      "嘉泉 大寒造り生一本 大吟醸",
+      "嘉泉 田むら"
+    ]
+  },
+  {
+    "maker_id": "MK-061",
+    "name": "田苑酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "薩摩川内市",
+    "country": "日本",
+    "lat": 31.8131,
+    "lng": 130.3046,
+    "official_url": "https://www.denen-shuzo.co.jp/",
+    "verified_url": true,
+    "description": "鹿児島県薩摩川内市の蔵元。日本初の長期樽貯蔵焼酎や音楽仕込みで知られる。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "田苑 金ラベル",
+      "田苑 エンヴェレシーダ"
+    ]
+  },
+  {
+    "maker_id": "MK-062",
+    "name": "町田酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "龍郷町（奄美大島）",
+    "country": "日本",
+    "lat": 28.4201,
+    "lng": 129.5912,
+    "official_url": null,
+    "verified_url": false,
+    "description": "奄美大島の黒糖焼酎蔵。「里の曙」を製造。",
+    "categories": [
+      "黒糖焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "里の曙"
+    ]
+  },
+  {
+    "maker_id": "MK-063",
+    "name": "白金酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "姶良市",
+    "country": "日本",
+    "lat": 31.7376,
+    "lng": 130.6251,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県姶良市の老舗蔵。「白金乃露」を醸造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "白金乃露"
+    ]
+  },
+  {
+    "maker_id": "MK-064",
+    "name": "矢作洋酒株式会社",
+    "region": "長野・中部",
+    "prefecture": "山梨県",
+    "city": "笛吹市一宮町",
+    "country": "日本",
+    "lat": 35.641,
+    "lng": 138.685,
+    "official_url": "http://www.yahagi-wine.co.jp/",
+    "verified_url": true,
+    "description": "大正3年創業、山梨県笛吹市のワイナリー。無添加ワインや「甲斐國一宮」「甲州新酒」などを製造。",
+    "categories": [
+      "ワイン"
+    ],
+    "product_count": 5,
+    "sample_products": [
+      "甲州浅間",
+      "甲斐國一宮",
+      "夢甲斐路",
+      "甲州新酒"
+    ]
+  },
+  {
+    "maker_id": "MK-065",
+    "name": "石川酒造",
+    "region": "関東・多摩",
+    "prefecture": "東京都",
+    "city": "福生市",
+    "country": "日本",
+    "lat": 35.7351,
+    "lng": 139.3275,
+    "official_url": "https://www.tamajiman.co.jp/",
+    "verified_url": true,
+    "description": "東京都福生市の老舗酒蔵。地下150mの天然水を使い、日本酒「多満自慢」とクラフトビール「多摩の恵」を醸造。",
+    "categories": [
+      "ビール・発泡酒",
+      "日本酒"
+    ],
+    "product_count": 10,
+    "sample_products": [
+      "浅川",
+      "多満自慢 純米 生原酒",
+      "多満自慢",
+      "多満自慢 辛口 ワンカップ"
+    ]
+  },
+  {
+    "maker_id": "MK-066",
+    "name": "石川酒造場",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "西原町",
+    "country": "日本",
+    "lat": 26.2248,
+    "lng": 127.7574,
+    "official_url": null,
+    "verified_url": false,
+    "description": "沖縄県西原町の泡盛酒造所。甕仕込みの「ひかい陽」「杜氏の隠し酒」で知られる。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "ひかい陽",
+      "杜氏の隠し酒"
+    ]
+  },
+  {
+    "maker_id": "MK-067",
+    "name": "種子島酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "西之表市",
+    "country": "日本",
+    "lat": 30.7318,
+    "lng": 130.9964,
+    "official_url": null,
+    "verified_url": false,
+    "description": "種子島・西之表市の蔵元。「黄金安納」「久耀」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "黄金安納",
+      "久耀"
+    ]
+  },
+  {
+    "maker_id": "MK-068",
+    "name": "縣屋酒造",
+    "region": "九州",
+    "prefecture": "大分県",
+    "city": "宇佐市安心院町",
+    "country": "日本",
+    "lat": 33.4281,
+    "lng": 131.3568,
+    "official_url": null,
+    "verified_url": false,
+    "description": "大分県宇佐市安心院町の蔵元。「秘蔵 安心院蔵古酒」などを展開。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "秘蔵 安心院蔵古酒 AJIMUKURA"
+    ]
+  },
+  {
+    "maker_id": "MK-069",
+    "name": "繊月酒造",
+    "region": "九州",
+    "prefecture": "熊本県",
+    "city": "人吉市",
+    "country": "日本",
+    "lat": 32.2089,
+    "lng": 130.7662,
+    "official_url": null,
+    "verified_url": false,
+    "description": "熊本県人吉市の球磨焼酎蔵。純米焼酎「川辺」を手がける。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "川辺"
+    ]
+  },
+  {
+    "maker_id": "MK-070",
+    "name": "菊之露酒造",
+    "region": "沖縄",
+    "prefecture": "沖縄県",
+    "city": "宮古島市",
+    "country": "日本",
+    "lat": 24.8055,
+    "lng": 125.2811,
+    "official_url": null,
+    "verified_url": false,
+    "description": "宮古島の泡盛酒造所。「菊露 V.I.P GOLD」などを製造。",
+    "categories": [
+      "泡盛"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "菊露 V.I.P GOLD"
+    ]
+  },
+  {
+    "maker_id": "MK-071",
+    "name": "菊水酒造",
+    "region": "甲信越・東北",
+    "prefecture": "新潟県",
+    "city": "新発田市",
+    "country": "日本",
+    "lat": 37.9436,
+    "lng": 139.3277,
+    "official_url": "https://kikusui-sake.com/",
+    "verified_url": true,
+    "description": "1881年創業、新潟県新発田市の酒蔵。缶入り生原酒「菊水ふなぐち」で全国的に有名。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "菊水ふなぐち"
+    ]
+  },
+  {
+    "maker_id": "MK-072",
+    "name": "薩摩酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "枕崎市",
+    "country": "日本",
+    "lat": 31.2738,
+    "lng": 130.2996,
+    "official_url": "https://www.satsuma.co.jp/con-shouhin-ichiran.html",
+    "verified_url": true,
+    "description": "鹿児島県枕崎市の蔵元。「さつま白波」「黒白波」「神の河」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "さつま 白波",
+      "黒白波",
+      "神の河"
+    ]
+  },
+  {
+    "maker_id": "MK-073",
+    "name": "薩摩酒造 等（紫芋焼酎・要確認）",
+    "region": "要確認",
+    "prefecture": "未設定",
+    "city": "未設定",
+    "country": "日本",
+    "lat": null,
+    "lng": null,
+    "official_url": null,
+    "verified_url": false,
+    "description": "「紫」は同名銘柄が複数存在するため、蔵元・詳細を要確認。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "紫"
+    ]
+  },
+  {
+    "maker_id": "MK-074",
+    "name": "赤嶺酒造場",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "鹿屋市",
+    "country": "日本",
+    "lat": 31.3782,
+    "lng": 130.852,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県の老舗蔵。「極蒸 帝王」などを醸造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "極蒸 帝王"
+    ]
+  },
+  {
+    "maker_id": "MK-075",
+    "name": "酒千蔵野",
+    "region": "長野・中部",
+    "prefecture": "長野県",
+    "city": "長野市",
+    "country": "日本",
+    "lat": 36.5784,
+    "lng": 138.1879,
+    "official_url": null,
+    "verified_url": false,
+    "description": "長野県長野市川中島の酒蔵。代表銘柄「川中島」「幻舞」などで知られる。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 4,
+    "sample_products": [
+      "川中島",
+      "川中島 辛口特別純米",
+      "川中島 純米にごり酒"
+    ]
+  },
+  {
+    "maker_id": "MK-076",
+    "name": "酒田醗酵",
+    "region": "甲信越・東北",
+    "prefecture": "山形県",
+    "city": "酒田市",
+    "country": "日本",
+    "lat": 38.9144,
+    "lng": 139.8364,
+    "official_url": "https://sakatahakko.com/",
+    "verified_url": true,
+    "description": "山形県酒田市にある全国的にも珍しいどぶろく専門蔵元。「黒どぶ」「ピンどぶ」「吟どぶ」などを醸造。",
+    "categories": [
+      "日本酒"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "どぶろく 吟",
+      "どぶろく 黒",
+      "どぶろく ピンク"
+    ]
+  },
+  {
+    "maker_id": "MK-077",
+    "name": "金車（KAVALAN）",
+    "region": "海外メーカー",
+    "prefecture": "台湾",
+    "city": "宜蘭県",
+    "country": "台湾",
+    "lat": 24.7136,
+    "lng": 121.6912,
+    "official_url": null,
+    "verified_url": false,
+    "description": "台湾を代表するウイスキー蒸溜所。「KAVALAN」シングルモルトを展開。",
+    "categories": [
+      "ウイスキー"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "KAVALAN"
+    ]
+  },
+  {
+    "maker_id": "MK-078",
+    "name": "金車（輸入：日本酒類販売）",
+    "region": "海外メーカー",
+    "prefecture": "台湾",
+    "city": "宜蘭県",
+    "country": "台湾",
+    "lat": 24.7136,
+    "lng": 121.6912,
+    "official_url": null,
+    "verified_url": false,
+    "description": "台湾KAVALANブランドの缶ハイボール（輸入元：日本酒類販売）。",
+    "categories": [
+      "チューハイ・RTD"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "KAVALAN"
+    ]
+  },
+  {
+    "maker_id": "MK-079",
+    "name": "霧島酒造",
+    "region": "九州",
+    "prefecture": "宮崎県",
+    "city": "都城市",
+    "country": "日本",
+    "lat": 31.7204,
+    "lng": 131.0616,
+    "official_url": "https://www.kirishima.co.jp/",
+    "verified_url": true,
+    "description": "宮崎県都城市の焼酎メーカー。「黒霧島」「赤霧島」「茜霧島」「吉助（元データ表記:喜助）」を展開。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 9,
+    "sample_products": [
+      "喜助（赤）",
+      "喜助（黒）",
+      "喜助（白）",
+      "黒霧島"
+    ]
+  },
+  {
+    "maker_id": "MK-080",
+    "name": "高千穂酒造",
+    "region": "九州",
+    "prefecture": "宮崎県",
+    "city": "高千穂町",
+    "country": "日本",
+    "lat": 32.7118,
+    "lng": 131.3079,
+    "official_url": null,
+    "verified_url": false,
+    "description": "宮崎県高千穂町の酒造。「刈干」などそば・麦焼酎を手がける。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "刈干"
+    ]
+  },
+  {
+    "maker_id": "MK-081",
+    "name": "高尾ビール",
+    "region": "関東・多摩",
+    "prefecture": "東京都",
+    "city": "八王子市",
+    "country": "日本",
+    "lat": 35.641415,
+    "lng": 139.283563,
+    "official_url": "https://www.takaobeer.com/",
+    "verified_url": true,
+    "description": "高尾山のふもと・八王子市初沢町にKO52ブルワリー＆タップルームを構える2017年創業のローカルクラフトビール醸造所。",
+    "categories": [
+      "ビール・発泡酒"
+    ],
+    "product_count": 2,
+    "sample_products": [
+      "高尾ビール KO52",
+      "高尾ビール 柚子"
+    ]
+  },
+  {
+    "maker_id": "MK-082",
+    "name": "高橋酒造",
+    "region": "九州",
+    "prefecture": "熊本県",
+    "city": "人吉市",
+    "country": "日本",
+    "lat": 32.2101,
+    "lng": 130.7615,
+    "official_url": "https://www.hakutake.co.jp/cha_trad/",
+    "verified_url": true,
+    "description": "1900年創業、熊本県人吉市の球磨焼酎蔵。「白岳」「しろ」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 3,
+    "sample_products": [
+      "白岳",
+      "しろ"
+    ]
+  },
+  {
+    "maker_id": "MK-083",
+    "name": "鳥飼酒造",
+    "region": "九州",
+    "prefecture": "熊本県",
+    "city": "人吉市",
+    "country": "日本",
+    "lat": 32.2145,
+    "lng": 130.752,
+    "official_url": null,
+    "verified_url": false,
+    "description": "熊本県人吉市の球磨焼酎蔵。華やかな吟醸香の米焼酎「鳥飼」で著名。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "鳥飼"
+    ]
+  },
+  {
+    "maker_id": "MK-084",
+    "name": "黄金酒造",
+    "region": "九州",
+    "prefecture": "鹿児島県",
+    "city": "垂水市",
+    "country": "日本",
+    "lat": 31.491,
+    "lng": 130.699,
+    "official_url": null,
+    "verified_url": false,
+    "description": "鹿児島県の蔵元。芋麹焼酎「蘭」を製造。",
+    "categories": [
+      "焼酎"
+    ],
+    "product_count": 1,
+    "sample_products": [
+      "蘭"
+    ]
+  }
+]
