@@ -1,0 +1,4228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>酒蔵・銘柄図鑑データベース</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --ink: #1E242B;
+      --muted: #646E78;
+      --accent: #9A722E;
+      --accent-dark: #7A581F;
+      --line: #E4DDD0;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', serif;
+    }
+    .tab-active {
+      color: var(--accent-dark);
+      border-bottom: 2px solid var(--accent);
+      font-weight: 600;
+    }
+    .leaflet-container {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      z-index: 10;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .modal-backdrop {
+      background: rgba(20, 24, 28, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    /* Dual Range Slider */
+    .dual-range-wrap { position: relative; height: 28px; display: flex; align-items: center; }
+    .dual-range-track { position: absolute; left: 0; right: 0; height: 6px; border-radius: 9999px; background: #E4DDD0; pointer-events: none; }
+    .dual-range-fill { position: absolute; height: 6px; border-radius: 9999px; background: #9A722E; pointer-events: none; }
+    .dual-range-input { position: absolute; left: 0; width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; margin: 0; }
+    .dual-range-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 18px; height: 18px; border-radius: 9999px; background: #1E242B; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.28); cursor: pointer; }
+    .dual-range-input::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 9999px; background: #1E242B; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.28); cursor: pointer; }
+    /* Knowledge Master Guide — editorial hierarchy & calm accordions */
+    .k-heading {
+      font-feature-settings: "palt";
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+    .k-prose {
+      line-height: 1.78;
+      overflow-wrap: anywhere;
+    }
+    .k-tab-bar {
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .k-tab-btn {
+      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+    .k-accordion {
+      border-top: 1px solid var(--line);
+    }
+    .k-accordion:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .k-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0.25rem;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+    .k-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    .k-accordion > summary:hover {
+      background-color: rgba(154, 114, 46, 0.045);
+    }
+    .k-accordion > summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 0.375rem;
+    }
+    .k-accordion-icon {
+      flex-shrink: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--accent-dark);
+      transition: transform 0.2s ease;
+    }
+    .k-accordion[open] > summary .k-accordion-icon {
+      transform: rotate(180deg);
+    }
+    .k-accordion-body {
+      padding: 0 0.25rem 1.35rem 0.25rem;
+      border-top: 1px dashed rgba(228, 221, 208, 0.9);
+      padding-top: 1.05rem;
+    }
+    .k-table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .k-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+      line-height: 1.65;
+    }
+    .k-table thead th {
+      background: #F4EFE5;
+      color: #4A545E;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .k-table tbody td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid #EFEAE0;
+      vertical-align: top;
+      color: var(--ink);
+    }
+    .k-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .k-callout {
+      border-left: 3px solid var(--accent);
+      background: #FAF7F0;
+      padding: 0.85rem 1rem;
+      font-size: 0.875rem;
+      line-height: 1.75;
+    }
+    .k-quiz-item {
+      border-top: 1px solid #EFEAE0;
+      padding: 0.75rem 0;
+    }
+    .k-quiz-item:last-child {
+      border-bottom: 1px solid #EFEAE0;
+    }
+    .k-quiz-item > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .k-quiz-item > summary::-webkit-details-marker {
+      display: none;
+    }
+    .k-quiz-item[open] .k-quiz-hint {
+      color: var(--accent-dark);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .k-tab-btn,
+      .k-accordion > summary,
+      .k-accordion-icon {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-[#E4DDD0] sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-[#1E242B] text-[#E6C98B] flex items-center justify-center shadow-sm">
+            <i data-lucide="wine" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-serif-jp font-bold text-base sm:text-lg leading-tight tracking-wide text-[#1E242B]">酒蔵・銘柄図鑑</div>
+            <div class="text-[11px] text-[#646E78] leading-tight hidden sm:block">個人・身内向けデータベース</div>
+          </div>
+        </button>
+
+        <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar" id="mainNav">
+          <button data-tab="home" class="nav-btn px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap transition tab-active">トップ</button>
+          <button data-tab="products" class="nav-btn px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap text-[#646E78] hover:text-[#1E242B] transition">銘柄DB</button>
+          <button data-tab="makers" class="nav-btn px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap text-[#646E78] hover:text-[#1E242B] transition">酒蔵図鑑</button>
+          <button data-tab="map" class="nav-btn px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap text-[#646E78] hover:text-[#1E242B] transition">地図検索</button>
+          <button data-tab="knowledge" class="nav-btn px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap text-[#646E78] hover:text-[#1E242B] transition">基礎知識</button>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2 shrink-0">
+          <button id="openImportBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#9A722E] text-[#7A581F] bg-[#FAF6EE] text-xs font-semibold hover:bg-[#F2E9D6] transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>CSV読込
+          </button>
+          <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4DDD0] text-xs font-medium hover:bg-[#F6F3EC] transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>CSV
+          </button>
+          <button id="exportJsonBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E242B] text-white text-xs font-medium hover:bg-[#2F3742] transition">
+            <i data-lucide="file-json" class="w-3.5 h-3.5"></i>JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- External Data Load Notice (shown when sibling products.json / products.csv cannot be fetched) -->
+    <div id="externalLoadNotice" class="hidden mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-700"></i>
+            <span>外部データ（./products.json または ./products.csv）を読み込めませんでした</span>
+          </div>
+          <p id="externalLoadNoticeDetail" class="text-xs text-amber-900 leading-relaxed">
+            GitHub Pages や Web サーバー上の同じフォルダに <code class="px-1 py-0.5 rounded bg-amber-100">sake_database.html</code> と <code class="px-1 py-0.5 rounded bg-amber-100">products.json</code>（任意で <code class="px-1 py-0.5 rounded bg-amber-100">makers.json</code>）、または <code class="px-1 py-0.5 rounded bg-amber-100">products.csv</code> を配置してください。プレビュー環境では下のボタンからCSVを手動で読み込めます。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="retryExternalLoadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-medium text-amber-900 hover:bg-amber-100 transition">再読込</button>
+          <button id="noticeImportBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#9A722E] text-white text-xs font-medium hover:bg-[#825E24] transition">CSVを読み込む</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: HOME -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero -->
+      <div class="bg-[#1E242B] text-white rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-md">
+        <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-[#9A722E]/25 to-transparent pointer-events-none"></div>
+        <div class="relative max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#E6C98B] text-xs font-medium">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i><span id="heroStatsText">外部データを読み込み中…</span>
+          </div>
+          <h1 class="font-serif-jp text-2xl sm:text-4xl font-bold leading-snug">
+            探す、学ぶ、地図でめぐる。<br>我が家のお酒データベース
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            日本酒・焼酎・泡盛・クラフトビール・ウイスキーを一覧管理。酒蔵マップや基礎知識ガイドと連動し、お気に入りや確認メモも保存できます。
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="heroSearchInput" type="text" placeholder="銘柄名・酒蔵名・原料・味わいで検索（例：金紋錦、黒霧島、八王子）" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-[#1E242B] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E6C98B]">
+            </div>
+            <button id="heroSearchBtn" class="px-5 py-2.5 rounded-xl bg-[#9A722E] hover:bg-[#825F23] text-white text-sm font-semibold transition shrink-0">
+              銘柄を検索
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" id="kpiGrid"></div>
+
+      <!-- Category Cards -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif-jp text-lg sm:text-xl font-bold">カテゴリから探す</h2>
+          <button data-goto-tab="products" class="text-xs sm:text-sm text-[#9A722E] font-medium hover:underline inline-flex items-center gap-1">
+            すべて表示 <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="homeCategoryGrid"></div>
+      </div>
+
+      <!-- Area Highlights -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif-jp text-lg font-bold flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-5 h-5 text-[#9A722E]"></i>エリア特集から地図を見る
+            </h3>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="homeAreaButtons"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
+          <h3 class="font-serif-jp text-lg font-bold flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-[#9A722E]"></i>基礎知識＆データ管理
+          </h3>
+          <p class="text-sm text-[#646E78] leading-relaxed">
+            未確認データや容量未入力データは削除せず「要確認」バッジ付きで残しています。各詳細画面から個人メモや確認状況を記録できます。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="homeImportBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#9A722E] text-white text-xs font-semibold hover:bg-[#825F23] transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>CSVを読み込んで更新
+            </button>
+            <button data-filter-review="review" class="px-3.5 py-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition">
+              <span id="homeReviewBtnLabel">要確認の件数をチェック</span>
+            </button>
+            <button data-filter-review="missing_vol" class="px-3.5 py-2 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-100 transition">
+              <span id="homeMissingVolBtnLabel">容量未入力の件数を見る</span>
+            </button>
+            <button data-goto-tab="knowledge" class="px-3.5 py-2 rounded-lg bg-[#F6F3EC] text-[#7A581F] border border-[#E4DDD0] text-xs font-semibold hover:bg-[#ECE6D9] transition">
+              基礎知識ガイドへ
+            </button>
+          </div>
+          <div id="customDataBanner" class="hidden text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span>カスタムCSVデータ適用中（ブラウザ保存済み）</span>
+            <button id="resetDataBtn" class="underline font-semibold hover:text-emerald-950 shrink-0">初期データに戻す</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PRODUCTS DB -->
+    <section id="view-products" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-[#E4DDD0] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-jp text-xl font-bold">銘柄データベース</h2>
+            <p class="text-xs text-[#646E78] mt-0.5">該当：<span id="productCountLabel" class="font-semibold text-[#1E242B]">0</span> 件 ／ 全<span id="productTotalLabel">350</span>件（税抜き・税込み価格は除外）</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-[#E4DDD0] p-0.5 bg-[#F6F3EC]">
+              <button id="viewModeCard" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-[#1E242B]">カード</button>
+              <button id="viewModeTable" class="px-2.5 py-1 rounded-md text-xs font-medium text-[#646E78]">テーブル</button>
+            </div>
+            <button id="prodImportBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#9A722E] text-[#7A581F] bg-[#FAF6EE] text-xs font-semibold hover:bg-[#F2E9D6] transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>CSV読込
+            </button>
+            <button id="resetFiltersBtn" class="px-3 py-1.5 rounded-lg border border-[#E4DDD0] text-xs font-medium hover:bg-[#F6F3EC] transition">条件クリア</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div class="sm:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="prodSearch" type="text" placeholder="銘柄・酒蔵・原料・味・備考を検索" class="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E4DDD0] text-sm focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+          </div>
+          <select id="prodCategory" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+            <option value="">すべてのカテゴリ</option>
+          </select>
+          <select id="prodRegion" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+            <option value="">すべてのエリア</option>
+          </select>
+          <select id="prodStatus" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+            <option value="all">状態：すべて</option>
+            <option value="review">要確認のみ</option>
+            <option value="missing_vol">容量未入力のみ</option>
+            <option value="fav">お気に入りのみ</option>
+            <option value="memo">メモありのみ</option>
+            <option value="has_photo">写真ありのみ</option>
+            <option value="has_price">参考価格ありのみ</option>
+          </select>
+          <select id="prodSort" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+            <option value="id_asc">並び順：ID順</option>
+            <option value="name_asc">五十音順</option>
+            <option value="abv_desc">度数が高い順</option>
+            <option value="abv_asc">度数が低い順</option>
+            <option value="vol_desc">容量が大きい順</option>
+            <option value="price_asc">参考価格が安い順</option>
+            <option value="price_desc">参考価格が高い順</option>
+          </select>
+        </div>
+
+        <!-- Price Range Filter -->
+        <div class="pt-3 border-t border-[#EFEAE0] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-[#1E242B] cursor-pointer select-none">
+              <input id="priceFilterActive" type="checkbox" class="rounded border-[#C8BEAC] text-[#9A722E] focus:ring-[#9A722E]" />
+              <span>価格帯で絞り込む（参考価格）</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span id="priceRangeLabel" class="font-bold text-[#9A722E] bg-[#FAF6EE] border border-[#E6D5B4] px-2.5 py-0.5 rounded-full">¥0 〜 ¥5,000</span>
+              <span id="pricePricedCountLabel" class="text-[#646E78]">価格登録済：20 / 350件</span>
+              <button id="resetPriceFilterBtn" type="button" class="px-2.5 py-0.5 rounded-md border border-[#E4DDD0] text-[#646E78] hover:bg-[#F6F3EC] transition">価格リセット</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div class="lg:col-span-6 space-y-1">
+              <div class="dual-range-wrap">
+                <div class="dual-range-track"></div>
+                <div id="priceRangeFill" class="dual-range-fill"></div>
+                <input id="priceMinSlider" type="range" min="0" max="5000" step="100" value="0" class="dual-range-input" aria-label="最低価格" />
+                <input id="priceMaxSlider" type="range" min="0" max="5000" step="100" value="5000" class="dual-range-input" aria-label="最高価格" />
+              </div>
+              <div class="flex justify-between text-[10px] text-[#646E78]">
+                <span id="priceSliderMinBound">¥0</span>
+                <span id="priceSliderMaxBound">¥5,000</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-medium text-[#646E78]">目安の価格：</span>
+              <input id="targetPriceInput" type="number" min="0" step="100" placeholder="例: 2000" class="w-24 px-2.5 py-1 rounded-lg border border-[#E4DDD0] text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-price-preset="1000" class="px-2 py-1 rounded-md border border-[#E4DDD0] bg-[#FAF8F4] text-[11px] hover:border-[#9A722E] transition">¥1,000</button>
+                <button type="button" data-price-preset="2000" class="px-2 py-1 rounded-md border border-[#E4DDD0] bg-[#FAF8F4] text-[11px] hover:border-[#9A722E] transition">¥2,000</button>
+                <button type="button" data-price-preset="3000" class="px-2 py-1 rounded-md border border-[#E4DDD0] bg-[#FAF8F4] text-[11px] hover:border-[#9A722E] transition">¥3,000</button>
+                <button type="button" data-price-preset="4000" class="px-2 py-1 rounded-md border border-[#E4DDD0] bg-[#FAF8F4] text-[11px] hover:border-[#9A722E] transition">¥4,000</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#646E78]">※価格帯で絞り込むと、参考価格が未登録の銘柄は除外されます。範囲外でも価格が近い銘柄は下に「近い値段の候補」として表示します。</p>
+        </div>
+      </div>
+
+      <!-- Cards container -->
+      <div id="productsCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Table container -->
+      <div id="productsTableWrap" class="hidden bg-white rounded-2xl border border-[#E4DDD0] overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm min-w-[820px]">
+          <thead class="bg-[#F6F3EC] text-[#646E78] text-xs border-b border-[#E4DDD0]">
+            <tr>
+              <th class="py-3 px-3 w-10">★</th>
+              <th class="py-3 px-3">ID</th>
+              <th class="py-3 px-3">商品名</th>
+              <th class="py-3 px-3">カテゴリ / 種類</th>
+              <th class="py-3 px-3">容量</th>
+              <th class="py-3 px-3">度数</th>
+              <th class="py-3 px-3">参考価格</th>
+              <th class="py-3 px-3">醸造元・メーカー</th>
+              <th class="py-3 px-3">状態</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody" class="divide-y divide-[#EFEAE0]"></tbody>
+        </table>
+      </div>
+
+      <!-- Near-price candidates -->
+      <div id="nearPriceSection" class="hidden bg-[#FAF6EE] rounded-2xl border border-[#E6D5B4] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-[#7A581F] flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>近い値段の候補</span>
+            </h3>
+            <p id="nearPriceSubtext" class="text-[11px] text-[#7A581F]/80 mt-0.5"></p>
+          </div>
+        </div>
+        <div id="nearPriceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: MAKERS -->
+    <section id="view-makers" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-[#E4DDD0] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-jp text-xl font-bold">酒蔵・蒸溜所・メーカー図鑑</h2>
+          <p class="text-xs text-[#646E78] mt-0.5">該当：<span id="makerCountLabel" class="font-semibold text-[#1E242B]">0</span> 社（公式サイトURL検証済みは直接リンク、未確認先はGoogle検索リンク）</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="makerSearch" type="text" placeholder="酒蔵名・地域・銘柄で検索" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm w-56 focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+          <select id="makerRegion" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">
+            <option value="">すべての地域</option>
+          </select>
+        </div>
+      </div>
+      <div id="makersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW: MAP -->
+    <section id="view-map" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-[#E4DDD0] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-jp text-xl font-bold">地図から酒蔵・メーカーを探す</h2>
+          <p class="text-xs text-[#646E78] mt-0.5">ピンをクリックすると収録銘柄と公式サイトへのリンクが表示されます（一部海外メーカーあり）。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="mapRegionButtons"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E4DDD0] overflow-hidden flex flex-col" style="height: 520px;">
+          <div class="p-3 border-b border-[#E4DDD0] bg-[#FAF8F4] flex items-center justify-between gap-2">
+            <select id="mapCategoryFilter" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#E4DDD0] text-xs bg-white">
+              <option value="">すべてのカテゴリ</option>
+            </select>
+            <span id="mapPinCount" class="text-xs text-[#646E78] whitespace-nowrap">0件</span>
+            <input id="makersJsonFileInput" type="file" accept=".json,application/json" class="hidden">
+          </div>
+          <div id="mapMakerList" class="overflow-y-auto divide-y divide-[#EFEAE0] flex-1"></div>
+        </div>
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E4DDD0] overflow-hidden p-1.5">
+          <div id="sakeMap" class="w-full rounded-xl" style="height: 506px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: KNOWLEDGE -->
+    <section id="view-knowledge" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-[#E4DDD0] px-5 pt-6 pb-0 sm:px-8 sm:pt-7">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5">
+          <div>
+            <h2 class="font-serif-jp text-2xl font-bold text-[#1E242B] k-heading">酒学ガイド</h2>
+            <p class="text-xs sm:text-sm text-[#646E78] mt-1.5 k-prose">基礎知識は常に表示し、製法・産地・科学・テイスティングなどの応用・詳細は必要な箇所だけ開いて読めます。</p>
+          </div>
+          <div class="text-xs text-[#646E78] shrink-0">出典：酒学総合テキスト（全7部・22章）</div>
+        </div>
+        <div class="k-tab-bar flex items-center gap-1 overflow-x-auto border-t border-[#EFEAE0] -mx-5 px-5 sm:-mx-8 sm:px-8" id="knowledgeTabs" role="tablist" aria-label="お酒の知識カテゴリ"></div>
+      </div>
+      <div id="knowledgeContent" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E4DDD0] bg-white/80 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#646E78]">
+      <div>※お酒は20歳になってから。妊娠中や授乳期の飲酒はお控えください。</div>
+      <div>個人・身内向け閲覧／管理用静的データベース（ローカル保存対応）</div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#E4DDD0]">
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- CSV Import Modal -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-serif-jp text-xl font-bold flex items-center gap-2">
+            <i data-lucide="upload" class="w-5 h-5 text-[#9A722E]"></i>CSVを読み込んでデータを更新
+          </h3>
+          <p class="text-xs text-[#646E78] mt-1">UTF-8 / Shift-JIS（CP932）両対応。書き出したCSVや元形式のCSVを読み込めます（税抜き・税込み価格は自動で除外）。</p>
+        </div>
+        <button id="closeImportModalBtn" class="p-1.5 rounded-lg hover:bg-[#F6F3EC]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <label id="csvDropZone" class="block border-2 border-dashed border-[#D8CEBC] hover:border-[#9A722E] rounded-xl p-6 text-center cursor-pointer bg-[#FAF8F4] transition">
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden">
+        <div class="flex flex-col items-center gap-1.5">
+          <i data-lucide="file-spreadsheet" class="w-7 h-7 text-[#9A722E]"></i>
+          <div class="text-sm font-semibold text-[#1E242B]">CSVファイルを選択、またはここにドロップ</div>
+          <div id="selectedCsvName" class="text-xs text-[#646E78]">対応形式：.csv（酒一覧_整理済み.csv 等）</div>
+        </div>
+      </label>
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 text-xs bg-[#F6F3EC] rounded-xl p-3 border border-[#E4DDD0]">
+        <span class="font-bold text-[#7A581F] shrink-0">更新方法：</span>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="radio" name="importMode" value="merge" checked class="accent-[#9A722E]">
+          <span>差分更新・追加（IDまたは商品名＋容量で照合）</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="radio" name="importMode" value="replace" class="accent-[#9A722E]">
+          <span>全件置き換え</span>
+        </label>
+      </div>
+
+      <div id="importPreviewBox" class="hidden space-y-3">
+        <div id="importSummaryBar" class="text-xs rounded-xl px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
+        <div class="overflow-x-auto rounded-xl border border-[#E4DDD0]">
+          <table class="w-full text-left border-collapse text-xs min-w-[480px]">
+            <thead class="bg-[#F6F3EC] text-[#646E78]">
+              <tr>
+                <th class="py-2 px-2.5">区分</th>
+                <th class="py-2 px-2.5">ID</th>
+                <th class="py-2 px-2.5">商品名</th>
+                <th class="py-2 px-2.5">カテゴリ</th>
+                <th class="py-2 px-2.5">容量 / 度数</th>
+                <th class="py-2 px-2.5">醸造元</th>
+              </tr>
+            </thead>
+            <tbody id="importPreviewBody" class="divide-y divide-[#EFEAE0]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="importErrorBox" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-rose-50 border border-rose-200 text-rose-800"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFEAE0]">
+        <button id="modalResetDataBtn" class="text-xs text-[#646E78] hover:text-rose-700 underline">初期データに戻す</button>
+        <div class="flex items-center gap-2">
+          <button id="cancelImportBtn" class="px-4 py-2 rounded-xl border border-[#E4DDD0] text-xs font-semibold hover:bg-[#F6F3EC] transition">キャンセル</button>
+          <button id="applyImportBtn" disabled class="px-4 py-2 rounded-xl bg-[#9A722E] text-white text-xs font-semibold hover:bg-[#825F23] disabled:opacity-40 disabled:cursor-not-allowed transition">この内容でデータを更新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#1E242B] text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    // External dataset configuration (same directory as sake_database.html on GitHub Pages / HTTP server)
+    const EXTERNAL_DATA_FILES = {
+      productsJson: "./products.json",
+      makersJson: "./makers.json",
+      productsCsv: "./products.csv"
+    };
+    let INITIAL_PRODUCTS = [];
+    let INITIAL_MAKERS = [];
+    let PRODUCTS = [];
+    let MAKERS = [];
+    let isCustomData = false;
+    let isDataLoaded = false;
+    let dataSourceLabel = "読込中";
+    let pendingImportResult = null;
+
+    // Load previously imported custom dataset if saved in localStorage
+    try {
+      const savedCustom = localStorage.getItem("sake_db_custom_products_v5");
+      if (savedCustom) {
+        const parsedCustom = JSON.parse(savedCustom);
+        if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
+          PRODUCTS = parsedCustom;
+          isCustomData = true;
+        }
+      }
+    } catch (e) {}
+
+    function hasValidCoords(m) {
+      if (!m || m.lat === null || m.lat === undefined || m.lat === "" || m.lng === null || m.lng === undefined || m.lng === "") return false;
+      const lat = Number(m.lat);
+      const lng = Number(m.lng);
+      return Number.isFinite(lat) && Number.isFinite(lng);
+    }
+
+    function loadSavedMakersFallback() {
+      try {
+        const raw = localStorage.getItem("sake_db_makers_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function rebuildMakersFromProducts() {
+      const initByName = {};
+      INITIAL_MAKERS.forEach(m => {
+        if (m && m.name) initByName[String(m.name).trim()] = m;
+      });
+      const names = [...new Set(PRODUCTS.map(p => (p.maker || "不明（要確認）").trim()))].sort((a, b) => a.localeCompare(b, "ja"));
+      const makerIdMap = {};
+      MAKERS = names.map((name, i) => {
+        const base = initByName[name];
+        const mid = base ? base.maker_id : ("MK-" + String(100 + i));
+        makerIdMap[name] = mid;
+        const items = PRODUCTS.filter(p => (p.maker || "不明（要確認）").trim() === name);
+        const cats = [...new Set(items.map(p => p.category))].sort();
+        const samples = [];
+        for (const it of items) {
+          if (!samples.includes(it.name)) samples.push(it.name);
+          if (samples.length >= 4) break;
+        }
+        return base ? {
+          ...base,
+          categories: cats,
+          product_count: items.length,
+          sample_products: samples,
+        } : {
+          maker_id: mid,
+          name,
+          region: "要確認",
+          prefecture: "未設定",
+          city: "未設定",
+          country: "不明",
+          lat: null,
+          lng: null,
+          official_url: null,
+          verified_url: false,
+          description: "CSVインポートで追加されたメーカー／酒蔵です。",
+          categories: cats,
+          product_count: items.length,
+          sample_products: samples,
+        };
+      });
+      PRODUCTS.forEach(p => {
+        const mName = (p.maker || "不明（要確認）").trim();
+        const mObj = MAKERS.find(m => m.name === mName);
+        p.maker_id = mObj ? mObj.maker_id : "MK-000";
+        if (!p.region && mObj) p.region = mObj.region;
+        if (!p.prefecture && mObj) p.prefecture = mObj.prefecture;
+      });
+    }
+
+    if (isCustomData) {
+      rebuildMakersFromProducts();
+    }
+
+    // RFC 4180 CSV parser (handles quotes, escaped "", newlines in headers/cells)
+    function parseCsvText(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else { inQuotes = false; }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(field); field = ""; }
+          else if (ch === "\r") {
+            if (text[i + 1] === "\n") i++;
+            row.push(field); rows.push(row); row = []; field = "";
+          } else if (ch === "\n") {
+            row.push(field); rows.push(row); row = []; field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalizeHeader(h) {
+      return String(h || "").replace(/^\uFEFF/, "").replace(/[\r\n\s\u3000]+/g, "").toLowerCase();
+    }
+
+    function decodeCsvBuffer(buf) {
+      const utf8Text = new TextDecoder("utf-8").decode(buf);
+      const replCount = (utf8Text.match(/\uFFFD/g) || []).length;
+      if (replCount === 0) return { text: utf8Text.replace(/^\uFEFF/, ""), encoding: "UTF-8" };
+      try {
+        const sjisText = new TextDecoder("shift_jis").decode(buf);
+        return { text: sjisText.replace(/^\uFEFF/, ""), encoding: "Shift-JIS (CP932)" };
+      } catch (e) {
+        return { text: utf8Text.replace(/^\uFEFF/, ""), encoding: "UTF-8" };
+      }
+    }
+
+    function mapCsvRowsToProducts(rawRows) {
+      if (rawRows.length < 2) throw new Error("CSVにヘッダー行とデータ行がありません。");
+      const headers = rawRows[0].map(normalizeHeader);
+      const idxOf = (...candidates) => {
+        for (const c of candidates) {
+          const i = headers.indexOf(normalizeHeader(c));
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+      const iId = idxOf("id", "ID");
+      const iName = idxOf("商品名", "name", "銘柄", "銘柄名");
+      if (iName === -1) throw new Error("「商品名」列が見つかりません。ヘッダー行を確認してください。");
+      const iCat = idxOf("カテゴリ", "category");
+      const iType = idxOf("種類", "type");
+      const iTax = idxOf("税率", "tax_rate");
+      const iVol = idxOf("容量(ml)", "容量?", "容量", "volume_ml", "volume");
+      const iAbv = idxOf("アルコール度数(%)", "アルコール度数", "度数", "abv");
+      const iMaker = idxOf("製造元・酒蔵", "醸造元・メーカー", "醸造元メーカー", "醸造元", "メーカー", "maker");
+      const iOrigin = idxOf("原産国", "産地", "origin");
+      const iDist = idxOf("蒸留区分", "乙・甲", "乙甲", "distillation_class");
+      const iIng = idxOf("原材料", "原料", "ingredients");
+      const iTaste = idxOf("味わい", "味", "taste");
+      const iNotes = idxOf("備考", "notes");
+      const iImg = idxOf("画像URL", "image_url", "画像");
+      const iImgSrc = idxOf("画像出典URL", "image_source_url", "出典URL");
+      const iRefPrice = idxOf("参考価格(円)", "参考価格", "reference_price", "参考値段");
+      const iRefPriceNote = idxOf("参考価格メモ", "参考価格備考", "reference_price_note");
+      const iFav = idxOf("お気に入り", "favorite");
+      const iMemo = idxOf("個人メモ", "personal_memo", "メモ");
+
+      const parsed = [];
+      for (let r = 1; r < rawRows.length; r++) {
+        const cols = rawRows[r];
+        const rawName = (cols[iName] || "").replace(/\u3000/g, " ").replace(/\s+/g, " ").trim();
+        if (!rawName) continue;
+        const get = (idx) => (idx >= 0 && cols[idx] !== undefined ? String(cols[idx]).trim() : "");
+        const numOrNull = (v) => {
+          if (v === "") return null;
+          const cleaned = v.replace(/[^0-9.\-]/g, "");
+          if (cleaned === "") return null;
+          const n = Number(cleaned);
+          return Number.isFinite(n) ? n : null;
+        };
+        const makerName = get(iMaker) || "不明（要確認）";
+        const notes = get(iNotes) || null;
+        const vol = numOrNull(get(iVol));
+        const abv = numOrNull(get(iAbv));
+        const tax = numOrNull(get(iTax));
+        const cat = get(iCat) || "未分類";
+        const needsReview = makerName.includes("要確認") || (notes && notes.includes("要確認"));
+        parsed.push({
+          id: get(iId) || null,
+          name: rawName,
+          category: cat,
+          type: get(iType) || "未分類",
+          tax_rate: tax !== null ? tax : 1.1,
+          volume_ml: vol !== null ? Math.round(vol) : null,
+          abv: abv !== null ? abv : null,
+          maker: makerName,
+          origin: get(iOrigin) || "要確認",
+          distillation_class: get(iDist) || null,
+          ingredients: get(iIng) || "未入力",
+          taste: get(iTaste) || "未入力",
+          notes,
+          image_url: get(iImg) || null,
+          image_source_url: get(iImgSrc) || null,
+          reference_price: numOrNull(get(iRefPrice)),
+          reference_price_note: get(iRefPriceNote) || null,
+          fav: get(iFav) === "1" || get(iFav).toLowerCase() === "true",
+          memo: iMemo >= 0 ? get(iMemo) : null,
+          needs_review: Boolean(needsReview),
+          missing_volume: vol === null,
+        });
+      }
+      if (parsed.length === 0) throw new Error("有効な商品行が見つかりませんでした。");
+      return parsed;
+    }
+
+    function computeImportPlan(incoming, mode) {
+      let nextProducts = mode === "replace" ? [] : PRODUCTS.map(p => ({ ...p }));
+      let nextFavs = mode === "replace" ? {} : { ...state.favs };
+      let nextMemos = mode === "replace" ? {} : { ...state.memos };
+      let added = 0;
+      let updated = 0;
+      const preview = [];
+      let maxNum = 0;
+      nextProducts.forEach(p => {
+        const m = String(p.id || "").match(/SK-(\d+)/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+
+      const matchKey = (p) => (p.name + "|" + (p.volume_ml ?? "")).toLowerCase();
+
+      incoming.forEach(inc => {
+        let idx = -1;
+        if (mode === "merge") {
+          if (inc.id) idx = nextProducts.findIndex(p => p.id === inc.id);
+          if (idx === -1) idx = nextProducts.findIndex(p => matchKey(p) === matchKey(inc));
+        }
+        if (idx >= 0) {
+          const prev = nextProducts[idx];
+          const merged = {
+            ...prev,
+            name: inc.name,
+            category: inc.category !== "未分類" ? inc.category : prev.category,
+            type: inc.type !== "未分類" ? inc.type : prev.type,
+            tax_rate: inc.tax_rate,
+            volume_ml: inc.volume_ml !== null ? inc.volume_ml : prev.volume_ml,
+            abv: inc.abv !== null ? inc.abv : prev.abv,
+            maker: inc.maker !== "不明（要確認）" ? inc.maker : prev.maker,
+            distillation_class: inc.distillation_class || prev.distillation_class,
+            ingredients: inc.ingredients !== "未入力" ? inc.ingredients : prev.ingredients,
+            taste: inc.taste !== "未入力" ? inc.taste : prev.taste,
+            notes: inc.notes !== null ? inc.notes : prev.notes,
+            origin: inc.origin && inc.origin !== "要確認" ? inc.origin : (prev.origin || "要確認"),
+            image_url: inc.image_url !== null ? inc.image_url : (prev.image_url || null),
+            image_source_url: inc.image_source_url !== null ? inc.image_source_url : (prev.image_source_url || null),
+            reference_price: inc.reference_price !== null ? Math.round(inc.reference_price) : (prev.reference_price ?? null),
+            reference_price_note: inc.reference_price_note !== null ? inc.reference_price_note : (prev.reference_price_note || null),
+          };
+          merged.needs_review = merged.maker.includes("要確認") || ((merged.notes || "").includes("要確認"));
+          merged.missing_volume = merged.volume_ml === null;
+          nextProducts[idx] = merged;
+          if (inc.fav) nextFavs[merged.id] = true;
+          if (inc.memo !== null && inc.memo !== "") nextMemos[merged.id] = inc.memo;
+          updated++;
+          if (preview.length < 6) preview.push({ action: "更新", item: merged });
+        } else {
+          const newId = inc.id && !nextProducts.some(p => p.id === inc.id)
+            ? inc.id
+            : ("SK-" + String(++maxNum).padStart(3, "0"));
+          const rec = {
+            id: newId,
+            name: inc.name,
+            category: inc.category,
+            type: inc.type,
+            tax_rate: inc.tax_rate,
+            volume_ml: inc.volume_ml,
+            abv: inc.abv,
+            maker: inc.maker,
+            distillation_class: inc.distillation_class,
+            ingredients: inc.ingredients,
+            taste: inc.taste,
+            notes: inc.notes,
+            origin: inc.origin || "要確認",
+            image_url: inc.image_url || null,
+            image_source_url: inc.image_source_url || null,
+            reference_price: inc.reference_price !== null ? Math.round(inc.reference_price) : null,
+            reference_price_note: inc.reference_price_note || null,
+            maker_id: "MK-000",
+            region: "要確認",
+            prefecture: "未設定",
+            needs_review: inc.needs_review,
+            missing_volume: inc.missing_volume,
+          };
+          nextProducts.push(rec);
+          if (inc.fav) nextFavs[newId] = true;
+          if (inc.memo !== null && inc.memo !== "") nextMemos[newId] = inc.memo;
+          added++;
+          if (preview.length < 6) preview.push({ action: "追加", item: rec });
+        }
+      });
+
+      return { nextProducts, nextFavs, nextMemos, added, updated, totalIncoming: incoming.length, preview };
+    }
+
+    function openImportModal() {
+      pendingImportResult = null;
+      document.getElementById("importPreviewBox").classList.add("hidden");
+      document.getElementById("importErrorBox").classList.add("hidden");
+      document.getElementById("applyImportBtn").disabled = true;
+      document.getElementById("selectedCsvName").textContent = "対応形式：.csv（酒一覧_整理済み.csv 等）";
+      document.getElementById("csvFileInput").value = "";
+      document.getElementById("importModal").classList.remove("hidden");
+      document.getElementById("importModal").classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeImportModal() {
+      document.getElementById("importModal").classList.add("hidden");
+      document.getElementById("importModal").classList.remove("flex");
+    }
+
+    let lastLoadedCsvParsed = null;
+    let lastLoadedEncoding = "";
+
+    function refreshImportPreview() {
+      if (!lastLoadedCsvParsed) return;
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      const plan = computeImportPlan(lastLoadedCsvParsed, mode);
+      pendingImportResult = plan;
+      document.getElementById("importErrorBox").classList.add("hidden");
+      document.getElementById("importPreviewBox").classList.remove("hidden");
+      document.getElementById("importSummaryBar").innerHTML =
+        `文字コード：<strong>${escapeHtml(lastLoadedEncoding)}</strong> ／ 読込：<strong>${plan.totalIncoming}件</strong>（追加 <strong>${plan.added}件</strong>・更新 <strong>${plan.updated}件</strong>）→ 反映後合計 <strong>${plan.nextProducts.length}件</strong>`;
+      document.getElementById("importPreviewBody").innerHTML = plan.preview.map(p => `
+        <tr>
+          <td class="py-1.5 px-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.action === '追加' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${p.action}</span></td>
+          <td class="py-1.5 px-2.5 font-mono text-[11px]">${escapeHtml(p.item.id)}</td>
+          <td class="py-1.5 px-2.5 font-semibold">${escapeHtml(p.item.name)}</td>
+          <td class="py-1.5 px-2.5">${escapeHtml(p.item.category)}</td>
+          <td class="py-1.5 px-2.5">${p.item.volume_ml ? p.item.volume_ml + 'ml' : '未入力'} / ${p.item.abv !== null ? p.item.abv + '%' : '要確認'}</td>
+          <td class="py-1.5 px-2.5">${escapeHtml(p.item.maker)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("applyImportBtn").disabled = false;
+    }
+
+    function handleCsvFile(file) {
+      if (!file) return;
+      document.getElementById("selectedCsvName").textContent = file.name + " を読み込み中...";
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const decoded = decodeCsvBuffer(ev.target.result);
+          const rows = parseCsvText(decoded.text);
+          const parsed = mapCsvRowsToProducts(rows);
+          lastLoadedCsvParsed = parsed;
+          lastLoadedEncoding = decoded.encoding;
+          document.getElementById("selectedCsvName").textContent = file.name + "（読込成功）";
+          refreshImportPreview();
+        } catch (err) {
+          lastLoadedCsvParsed = null;
+          pendingImportResult = null;
+          document.getElementById("importPreviewBox").classList.add("hidden");
+          document.getElementById("applyImportBtn").disabled = true;
+          const errBox = document.getElementById("importErrorBox");
+          errBox.textContent = "読込エラー：" + err.message;
+          errBox.classList.remove("hidden");
+          document.getElementById("selectedCsvName").textContent = file.name;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function refreshAllDropdownsAndStats() {
+      ["prodCategory", "mapCategoryFilter"].forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = '<option value="">すべてのカテゴリ</option>';
+        [...new Set(PRODUCTS.map(p => p.category))].sort((a, b) => a.localeCompare(b, "ja")).forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c; opt.textContent = c;
+          el.appendChild(opt);
+        });
+        el.value = cur;
+      });
+      ["prodRegion", "makerRegion"].forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = '<option value="">すべてのエリア</option>';
+        [...new Set(MAKERS.map(m => m.region))].forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r; opt.textContent = r;
+          el.appendChild(opt);
+        });
+        el.value = cur;
+      });
+      const heroStats = document.getElementById("heroStatsText");
+      if (heroStats) {
+        if (!isDataLoaded && PRODUCTS.length === 0) {
+          heroStats.textContent = dataSourceLabel === "読込失敗" ? "外部データ未読込（CSV読込可）" : "外部データを読み込み中…";
+        } else {
+          heroStats.textContent = `全${PRODUCTS.length}銘柄・${MAKERS.length}メーカー／酒蔵を収録（${dataSourceLabel}）`;
+        }
+      }
+      const prodTotal = document.getElementById("productTotalLabel");
+      if (prodTotal) prodTotal.textContent = PRODUCTS.length;
+      const banner = document.getElementById("customDataBanner");
+      if (banner) banner.classList.toggle("hidden", !isCustomData);
+    }
+
+    function applyPendingImport() {
+      if (!pendingImportResult) return;
+      PRODUCTS = pendingImportResult.nextProducts;
+      state.favs = pendingImportResult.nextFavs;
+      state.memos = pendingImportResult.nextMemos;
+      isCustomData = true;
+      isDataLoaded = true;
+      dataSourceLabel = "ブラウザ保存CSV";
+      setExternalLoadNotice(false);
+      rebuildMakersFromProducts();
+      saveLocal();
+      try {
+        localStorage.setItem("sake_db_custom_products_v5", JSON.stringify(PRODUCTS));
+      } catch (e) {}
+      refreshAllDropdownsAndStats();
+      closeImportModal();
+      switchTab(state.tab);
+      showToast(`データを更新しました（追加 ${pendingImportResult.added}件・更新 ${pendingImportResult.updated}件）`);
+    }
+
+    function setExternalLoadNotice(visible, detailText) {
+      const el = document.getElementById("externalLoadNotice");
+      if (!el) return;
+      el.classList.toggle("hidden", !visible);
+      if (detailText) {
+        const d = document.getElementById("externalLoadNoticeDetail");
+        if (d) d.textContent = detailText;
+      }
+    }
+
+    async function fetchJsonArray(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("JSON is not an array");
+      return data;
+    }
+
+    async function loadExternalData({ preferLocalStorage = true, notify = false } = {}) {
+      setExternalLoadNotice(false);
+
+      // 1) Optional makers.json (preserves verified URLs, coordinates, and descriptions)
+      let makersLoadedFrom = "";
+      try {
+        const loadedMakers = await fetchJsonArray(EXTERNAL_DATA_FILES.makersJson);
+        INITIAL_MAKERS = loadedMakers;
+        makersLoadedFrom = "makers.json";
+      } catch (e) {
+        const savedMakers = loadSavedMakersFallback();
+        if (savedMakers.length > 0) {
+          INITIAL_MAKERS = savedMakers;
+          makersLoadedFrom = "ブラウザ保存makers.json";
+        } else {
+          INITIAL_MAKERS = [];
+        }
+      }
+
+      // 2) Respect previously imported custom dataset saved in localStorage when requested
+      if (preferLocalStorage && isCustomData && PRODUCTS.length > 0) {
+        rebuildMakersFromProducts();
+        isDataLoaded = true;
+        dataSourceLabel = "ブラウザ保存CSV";
+        refreshAllDropdownsAndStats();
+        switchTab(state.tab);
+        if (notify) showToast(`保存済みデータ（${PRODUCTS.length}銘柄）を読み込みました`);
+        return true;
+      }
+
+      // 3) Primary: ./products.json
+      try {
+        const loadedProducts = await fetchJsonArray(EXTERNAL_DATA_FILES.productsJson);
+        INITIAL_PRODUCTS = loadedProducts;
+        PRODUCTS = INITIAL_PRODUCTS.map(p => ({ ...p }));
+        if (INITIAL_MAKERS.length > 0) {
+          rebuildMakersFromProducts();
+        } else {
+          rebuildMakersFromProducts();
+          setExternalLoadNotice(
+            true,
+            "products.json は読み込みましたが、makers.json（座標・公式HP情報）が見つかりませんでした。地図検索を使うには同じフォルダに makers.json を配置してください。"
+          );
+        }
+        isCustomData = false;
+        isDataLoaded = true;
+        dataSourceLabel = "products.json";
+        refreshAllDropdownsAndStats();
+        switchTab(state.tab);
+        if (notify) showToast(`products.json（${PRODUCTS.length}銘柄）を読み込みました`);
+        return true;
+      } catch (jsonErr) {
+        // 4) Fallback: ./products.csv
+        try {
+          const res = await fetch(EXTERNAL_DATA_FILES.productsCsv, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const parsedRows = parseCsvText(text);
+          const mapped = mapCsvRowsToProducts(parsedRows);
+          if (!mapped || mapped.length === 0) throw new Error("CSV returned 0 valid rows");
+          INITIAL_PRODUCTS = mapped;
+          PRODUCTS = INITIAL_PRODUCTS.map(p => ({ ...p }));
+          rebuildMakersFromProducts();
+          if (INITIAL_MAKERS.length === 0) {
+            setExternalLoadNotice(
+              true,
+              "products.csv は読み込みましたが、makers.json（座標・公式HP情報）が見つかりませんでした。地図検索を使うには同じフォルダに makers.json を配置してください。"
+            );
+          }
+          isCustomData = false;
+          isDataLoaded = true;
+          dataSourceLabel = "products.csv";
+          refreshAllDropdownsAndStats();
+          switchTab(state.tab);
+          if (notify) showToast(`products.csv（${PRODUCTS.length}銘柄）を読み込みました`);
+          return true;
+        } catch (csvErr) {
+          PRODUCTS = [];
+          MAKERS = [];
+          isDataLoaded = false;
+          dataSourceLabel = "読込失敗";
+          setExternalLoadNotice(true);
+          refreshAllDropdownsAndStats();
+          switchTab(state.tab);
+          if (notify) showToast("外部データ（products.json / products.csv）を取得できませんでした");
+          return false;
+        }
+      }
+    }
+
+    async function resetToInitialData() {
+      isCustomData = false;
+      try {
+        localStorage.removeItem("sake_db_custom_products_v5");
+      } catch (e) {}
+      closeImportModal();
+      const ok = await loadExternalData({ preferLocalStorage: false, notify: false });
+      if (ok) {
+        showToast(`外部データ（${dataSourceLabel}・${PRODUCTS.length}銘柄）を再読込しました`);
+      } else {
+        showToast("外部データが見つかりません。同じフォルダに products.json / products.csv を配置してください");
+      }
+    }
+
+    const CAT_COLORS = {
+      "日本酒": "bg-amber-50 text-amber-800 border-amber-200",
+      "ワイン": "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200",
+      "焼酎": "bg-emerald-50 text-emerald-800 border-emerald-200",
+      "ビール・発泡酒": "bg-yellow-50 text-yellow-800 border-yellow-200",
+      "チューハイ・RTD": "bg-sky-50 text-sky-800 border-sky-200",
+      "泡盛": "bg-cyan-50 text-cyan-800 border-cyan-200",
+      "黒糖焼酎": "bg-teal-50 text-teal-800 border-teal-200",
+      "ウイスキー": "bg-orange-50 text-orange-800 border-orange-200",
+      "ブランデー": "bg-rose-50 text-rose-800 border-rose-200",
+      "スピリッツ": "bg-indigo-50 text-indigo-800 border-indigo-200",
+      "リキュール・割材": "bg-purple-50 text-purple-800 border-purple-200",
+    };
+
+    const REGION_VIEWS = [
+      { id: "all", label: "全国", center: [35.8, 136.0], zoom: 5 },
+      { id: "関東・多摩", label: "多摩・関東", center: [35.72, 139.32], zoom: 10 },
+      { id: "長野・中部", label: "長野・中部", center: [36.2, 138.1], zoom: 8 },
+      { id: "九州", label: "九州", center: [32.1, 130.8], zoom: 7 },
+      { id: "沖縄", label: "沖縄", center: [26.25, 127.65], zoom: 9 },
+      { id: "海外メーカー", label: "海外", center: [40.0, 15.0], zoom: 2 },
+    ];
+
+    const KNOWLEDGE_SECTIONS = [
+  {
+    "id": "basics",
+    "label": "総論・科学",
+    "part": "第1部（第1〜3章）",
+    "categoryFilter": null,
+    "title": "お酒の定義・三大分類・発酵と蒸留の基本",
+    "intro": "お酒（アルコール飲料）とはエタノール（C₂H₅OH）を含有する飲料の総称で、日本では酒税法によりアルコール分1度以上（1%以上）の飲料が「酒類」と定義されます。世界のお酒は製造方法によって「醸造酒・蒸留酒・混成酒」の3つに大別され、この枠組みを押さえることが度数・香味・保存性を体系的に理解する出発点です。",
+    "tableCaption": "お酒の三大分類",
+    "tableHeaders": [
+      "大分類",
+      "製造原理",
+      "代表的な度数",
+      "主な酒類",
+      "香味・熟成の特徴"
+    ],
+    "tableRows": [
+      [
+        "醸造酒",
+        "糖を含む原料を酵母でアルコール発酵させたもの",
+        "3%〜20%",
+        "ワイン、日本酒、ビール、シードル、マッコリ、黄酒",
+        "原料由来の糖分・酸味・アミノ酸が残りやすい。酸化しやすく繊細。"
+      ],
+      [
+        "蒸留酒（スピリッツ）",
+        "醸造酒を加熱・気化・冷却し、アルコールと香気成分を濃縮",
+        "20%〜60%超",
+        "ウイスキー、ブランデー、焼酎、泡盛、ジン、ウォッカ、ラム、テキーラ、白酒",
+        "糖分やエキス分をほとんど含まない。高度数で長期保存が可能。樽熟成との相性が極めて高い。"
+      ],
+      [
+        "混成酒",
+        "醸造酒や蒸留酒に糖分・果実・薬草・香料・別の酒類を加えて再加工",
+        "10%〜55%",
+        "リキュール、シェリー、ポート、ベルモット、アブサン、梅酒",
+        "甘味・苦味・ハーブ香など設計自由度が高い。食前酒・食後酒・カクテル材料として活躍。"
+      ]
+    ],
+    "extraBasics": [
+      {
+        "type": "table",
+        "caption": "アルコール発酵の3形式（C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂）",
+        "headers": [
+          "発酵形式",
+          "仕組み",
+          "糖化の主体",
+          "代表的な酒類",
+          "特徴"
+        ],
+        "rows": [
+          [
+            "単発酵",
+            "原料にもともと含まれる糖をそのまま酵母が発酵",
+            "不要（果実・蜂蜜に単糖が豊富）",
+            "ワイン、シードル、ミード",
+            "工程が最も単純。原料の糖度・酸度・熟度がそのまま酒質を決める。"
+          ],
+          [
+            "単行複発酵",
+            "デンプンを糖化する工程と、糖を発酵させる工程を別々に行う",
+            "麦芽中のアミラーゼ酵素",
+            "ビール、ウイスキー（糖化工程）、ウォッカ原料",
+            "糖化温度を精密に制御できる。通常、高糖度下から発酵開始。"
+          ],
+          [
+            "並行複発酵",
+            "同一タンク内でデンプンの糖化とアルコール発酵を同時に進行",
+            "麹菌（Aspergillus oryzae 等）の酵素",
+            "日本酒、本格焼酎、泡盛、黄酒、マッコリ",
+            "酵母が高糖度の浸透圧ストレスを受けにくく、醸造酒として世界最高水準の18%〜20%近い度数に達する。"
+          ]
+        ]
+      }
+    ],
+    "tips": [
+      "人類とお酒の関わりは1万年近く前に遡り、果実や蜂蜜の自然発酵を起源に、穀物の糖化・蒸留技術・薬草浸漬を経て現在の多様な酒文化が形成されました。",
+      "酵母はおよそ15%〜20%程度のエタノール濃度で活動を停止・死滅するため、醸造酒のアルコール度数には約20%という理論上の上限があります。"
+    ],
+    "details": [
+      {
+        "title": "1.1 日本の酒税法による分類（4カテゴリー・17品目）",
+        "summary": "発泡性・醸造・蒸留・混成の法定区分と「どぶろく」の位置づけ",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "日本の酒税法では酒類を4カテゴリー・17品目に分類しています。たとえばワインにブランデーを添加したシェリーやポートは国際的には酒精強化ワインと呼ばれますが、酒税法上は果実酒（原料や度数により甘味果実酒）として扱われます。また日本酒の定義には「こす（濾過・上槽）工程」が必須のため、こさない「どぶろく」は「その他の醸造酒」になります。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "発泡性酒類：ビール、発泡酒、その他の発泡性酒類",
+              "醸造酒類：清酒（日本酒）、果実酒（ワイン等）、その他の醸造酒（どぶろく、マッコリ、ミード等）",
+              "蒸留酒類：連続式蒸留焼酎、単式蒸留焼酎（泡盛含む）、ウイスキー、ブランデー、原料用アルコール、スピリッツ（ジン、ウォッカ、ラム、テキーラ等）",
+              "混成酒類：合成清酒、みりん、甘味果実酒、リキュール、粉末酒、雑酒"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "2.2〜2.3 蒸留の物理原理・蒸留器の違いとカットポイント",
+        "summary": "単式（ポットスチル）vs 連続式（コラムスチル）、初留・本留・後留",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "蒸留は、水（沸点100℃）とエタノール（沸点78.3℃）の沸点差および気液平衡を利用し、アルコールと香気成分を選択的に分離・濃縮する操作です。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "単式蒸留器（ポットスチル）：銅製が多くバッチ（回分）ごとに蒸留。スコッチやコニャックは通常2回、アイリッシュは3回蒸留。エステル・脂肪酸・フェノール類も留出しやすく重厚なボディが残る。銅は硫黄臭の原因（ジメチルジスルフィド等）と反応して除去する触媒的作用を持つ。",
+              "連続式蒸留器（コラムスチル）：塔内の多数の棚段（トレイ）でもろみと水蒸気を連続接触させ多段蒸留。1回で90%〜95%近い高純度アルコールを得られ、グレーンウイスキー・ウォッカ・連続式蒸留焼酎・ライトラムなど軽快でクリアな酒質になる。"
+            ]
+          },
+          {
+            "type": "ol",
+            "items": [
+              "初留（ヘッド／フォアショッツ）：最初に留出する部分。沸点の低いメタノール（有毒）、アセトン、酢酸エチルなどが多く含まれるため原則廃棄・除去。",
+              "本留（ハート／ミドルカット）：最も良質なエタノールと望ましい香気成分（フルーティーなエステル等）を含む中心部分。カットの幅は蒸留所の個性を決める最重要の職人技。",
+              "後留（テイル／フェインツ）：終盤に留出する部分。度数が低下し、フーゼル油・重厚な脂肪酸・焦げ臭などを含む。通常は次回蒸留原料に戻して再利用。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3.1 主要な香気成分マップ（第1〜第3アロマ）",
+        "summary": "カプロン酸エチル・酢酸イソアミル・フェノール類・バニリン・ソトロンなど8成分群",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "お酒の香りは数百〜数千種の揮発性化合物の集合体です。応用的なテイスティングでは、香りの由来を第1アロマ（原料由来）、第2アロマ（発酵由来）、第3アロマ（熟成・ブーケ由来）の3層に分けて分析します。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "成分群・代表物質",
+              "典型的な香り",
+              "主な由来・生成条件",
+              "代表的な出現酒類"
+            ],
+            "rows": [
+              [
+                "カプロン酸エチル",
+                "リンゴ、洋ナシ、メロン",
+                "酵母の発酵（低温長期発酵・吟醸造り）",
+                "日本酒（大吟醸・吟醸）"
+              ],
+              [
+                "酢酸イソアミル",
+                "バナナ、セメダイン、甘い果実",
+                "酵母の発酵（アミノ酸からの生成）",
+                "日本酒、ヴァイツェン（ビール）、焼酎"
+              ],
+              [
+                "モノテルペン類（リナロール等）",
+                "マスカット、ライチ、バラ、柑橘の花",
+                "ブドウ果皮・ホップ・米や麹の作用",
+                "リースリング、ゲヴュルツトラミネール、芋焼酎、IPA"
+              ],
+              [
+                "メトキシピラジン",
+                "ピーマン、青草、ハーブ",
+                "ブドウの未熟・冷涼環境",
+                "ソーヴィニヨン・ブラン、カベルネ・フラン"
+              ],
+              [
+                "フェノール類（グアイアコール等）",
+                "煙、ヨード、正露丸、クローブ",
+                "ピート燻煙、焦がした樽、野生酵母",
+                "アイラモルト、ヘヴィリーピーテッド、ヴァイツェン（4-VG）"
+              ],
+              [
+                "ラクトン類（ウイスキーラクトン）",
+                "ココナッツ、甘いバニラ、木香",
+                "特にアメリカンホワイトオーク樽からの抽出",
+                "バーボン、オーク熟成シャルドネ"
+              ],
+              [
+                "バニリン",
+                "バニラ、甘いカスタード",
+                "樽材リグニンの熱分解（チャーリング／トースティング）",
+                "ウイスキー、コニャック、樽熟成赤ワイン"
+              ],
+              [
+                "ソトロン",
+                "カレー、ナッツ、キャラメル、黒糖",
+                "酸化熟成、メイラード反応",
+                "シェリー、熟成日本酒（古酒）、貴腐ワイン"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3.2〜3.3 熟成樽の科学（樽材5種・焼き付け・天使の分け前）",
+        "summary": "フレンチ／アメリカン／スパニッシュ／ミズナラ比較と湿度の法則",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "樽熟成は単なる保存ではなく「第2の造り」です。①微量な酸素透過による酸化・丸みの形成、②樽材からの成分抽出（タンニン・ラクトン・バニリン・色素）、③内側炭化層（チャー）による硫黄臭等の吸着・濾過、の3機能を果たします。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "樽材の種類",
+              "学名・主な産地",
+              "組織・成分の特徴",
+              "与える代表的な香味",
+              "主な用途"
+            ],
+            "rows": [
+              [
+                "フレンチオーク",
+                "Quercus robur / petraea（トロンセ、アリエ、リムーザン等）",
+                "木目が緻密。タンニンが繊細かつ複雑でスパイス成分が豊富。",
+                "クローブ、シナモン、杉、トースト、ナッツ、引き締まった構造",
+                "ボルドー、ブルゴーニュ、高級コニャック"
+              ],
+              [
+                "アメリカンオーク",
+                "Quercus alba（ミズーリ、ケンタッキー、オハイオ等）",
+                "木目が粗く液体が浸透しやすい。ウイスキーラクトンとバニリンが非常に豊富。",
+                "ココナッツ、バニラ、キャラメル、甘いスパイス",
+                "バーボン、リオハ（伝統的）、スコッチ（バーボン樽経由）"
+              ],
+              [
+                "スパニッシュオーク",
+                "Quercus robur（スペイン北部ガリシア等）",
+                "タンニンやポリフェノールが豊富で色調が濃くなりやすい。",
+                "ドライフルーツ、チョコレート、レーズン、重厚な渋味",
+                "シェリー（オロロソ・PX）、高級シェリーカスク・ウイスキー"
+              ],
+              [
+                "ミズナラ（日本産オーク）",
+                "Quercus crispula（北海道・東北など）",
+                "水分が多く加工・漏洩防止が極めて難しい希少材。独自のラクトン類を含む。",
+                "白檀、伽羅、線香、和のスパイス、ココナッツ",
+                "ジャパニーズウイスキー、一部のスコッチ・ジン・焼酎"
+              ],
+              [
+                "栗・桜・杉・アカシア",
+                "各地固有樹種",
+                "樹種特有の芳香と多孔質性。",
+                "杉＝清涼感・針葉樹、桜＝桜餅（クマリン）、栗＝香ばしさと色調",
+                "杉＝吉野杉の樽酒、桜＝国産ウイスキー後熟、栗＝一部ワイン・ブランデー"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "トースティング（焼き付け）はワイン樽やコニャック樽で中火〜強火の熱源でじっくり炙る手法。一方チャーリング（焦がし）はバーボン等で直火炭化させる手法で、レベル1〜4（最強はワニの鱗状に割れる「アリゲーターチャー」）があります。"
+          },
+          {
+            "type": "callout",
+            "text": "天使の分け前（エンジェルズ・シェア）と湿度の法則：熟成中に樽の気孔から水分とアルコールが蒸発します。冷涼・湿潤なスコットランドでは年間約2%前後ですが、高温多湿な台湾・インドや寒暖差の激しい日本・ケンタッキーでは年間5%〜10%以上に達します。湿度が高いとアルコールが優先蒸発して度数が下がりやすく、乾燥した地域（バーボン熟成庫の上層階など）では水分が優先蒸発して度数が上昇します。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wine",
+    "label": "ワイン",
+    "part": "第2部（第4〜7章）",
+    "categoryFilter": "ワイン",
+    "title": "ワインの基本構造・スタイル・醸造法",
+    "intro": "ワインは主にヴィティス・ヴィニフェラ種の醸造用ブドウ果汁を酵母で発酵させた単発酵酒です。色と骨格を決定づけるのは「果皮・種子を果汁と一緒に発酵させるか（マセラシオン＝果皮浸漬）」であり、赤・白・ロゼ・オレンジの4スタイルが生まれます。",
+    "tableCaption": "スタイル・醸造工程の基本",
+    "tableHeaders": [
+      "タイプ",
+      "主な製法・特徴",
+      "味わいの要点・代表例"
+    ],
+    "tableRows": [
+      [
+        "白ワイン",
+        "ブドウを破砕・圧搾して果皮と種を先に取り除き、澄んだ果汁のみを低温（12℃〜18℃）で発酵。",
+        "清涼な果実香と酸味。甲州、シャルドネ、リースリング、ソーヴィニヨン・ブラン等。"
+      ],
+      [
+        "赤ワイン",
+        "黒ブドウを破砕後、果皮・種ごとやや高温（25℃〜30℃）で発酵。多くの場合MLF（鋭いリンゴ酸をまろやかな乳酸へ変換）を経て熟成。",
+        "赤い色素（アントシアニン）と渋味（タンニン）。カベルネ、ピノ・ノワール、メルロー、マスカット・ベーリーA等。"
+      ],
+      [
+        "ロゼワイン",
+        "短時間の果皮浸漬後に圧搾する「直接圧搾法」、赤仕込み中に果汁を抜く「セニエ法」、シャンパーニュ等で許される「混醸法」。",
+        "爽やかさと穏やかな果皮のニュアンスを両立。"
+      ],
+      [
+        "オレンジ（アンバー）",
+        "白ブドウを赤ワイン同様に果皮・種子ごと醸し発酵（スキンコンタクト）。ジョージアの素焼き壺（クヴェヴリ）が有名。",
+        "アプリコットや紅茶の香りと心地よい渋味。"
+      ],
+      [
+        "スパークリング",
+        "溶存二酸化炭素を含む発泡性ワイン。",
+        "シャンパーニュ（仏）、カヴァ（西）、プロセッコ・フランチャコルタ（伊）、ゼクト（独）。"
+      ],
+      [
+        "フォーティファイド／フレーバード",
+        "発酵中〜後に酒精添加し15%〜22%にした酒精強化ワイン（シェリー、ポート、マデイラ等）と、薬草等を加えた混成ワイン（ベルモット等）。",
+        "食前・食後に活躍。詳細は「混成酒・総覧」タブで解説。"
+      ]
+    ],
+    "tips": [
+      "日本ワイン（甲州・マスカット・ベーリーA等）は繊細な出汁や醤油の和食とも好相性です。",
+      "「岩の原葡萄園」は日本のワインぶどうの父・川上善兵衛が新潟県上越市に創業した歴史あるワイナリーです。"
+    ],
+    "details": [
+      {
+        "title": "4.3 スパークリングワインの主な4製法",
+        "summary": "トラディショナル／シャルマ／トランスファー／アンセストラル",
+        "blocks": [
+          {
+            "type": "ol",
+            "items": [
+              "トラディショナル方式（瓶内二次発酵）：スティルワインに糖と酵母を加えて王冠で密閉し瓶内二次発酵。澱と長期接触させるシュール・リー（オートリシス）でブリオッシュやナッツの香気が生まれる。最後に瓶口を凍らせて澱を飛ばすデゴルジュマンを行う。シャンパーニュ、フランチャコルタ、カヴァに採用。",
+              "シャルマ方式（タンク内二次発酵）：耐圧ステンレスタンク内で二次発酵。澱との接触を抑え、ブドウ本来のフレッシュでフルーティーなアロマを保つ。プロセッコやアスティに代表。",
+              "トランスファー方式：瓶内二次発酵後、一度耐圧タンクに移して澱を濾過し再び瓶詰めする折衷法。",
+              "アンセストラル方式（ペット・ナット等）：一次発酵完了前の糖分が残った状態で瓶詰めし、瓶内で残りの発酵を進める自然派・伝統製法。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5.1 主要な黒ブドウ品種（10種詳解）",
+        "summary": "カベルネ、メルロー、ピノ・ノワール、シラー、ネッビオーロ、マスカット・ベーリーA等",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "品種名",
+              "原産・代表産地",
+              "外観・骨格・酸・タンニン",
+              "代表的なアロマ・風味",
+              "特徴・応用知識"
+            ],
+            "rows": [
+              [
+                "カベルネ・ソーヴィニヨン",
+                "仏ボルドー左岸、米ナパ、チリ、豪クナワラ",
+                "濃い紫黒色。高タンニン・高酸・フルボディ",
+                "カシス、ブラックベリー、ミント、杉、鉛筆の芯、ピーマン",
+                "果皮が厚く晩熟。オーク新樽との相性が抜群で数十年熟成可能。"
+              ],
+              [
+                "メルロー",
+                "仏ボルドー右岸、伊トスカーナ、米国",
+                "丸みある中〜濃色。中タンニン・中酸",
+                "プラム、ブラックチェリー、チョコレート、腐葉土",
+                "カベルネより早熟で滑らかな口当たり。右岸では主役、左岸では調和役。"
+              ],
+              [
+                "ピノ・ノワール",
+                "仏ブルゴーニュ、米オレゴン、NZセントラルオタゴ、北海道",
+                "淡いルビー色。低〜中タンニン・高酸・繊細",
+                "ラズベリー、イチゴ、スミレ、バラ、キノコ、ジビエ",
+                "果皮が薄く栽培至難の「テロワールの鏡」。シャンパーニュの重要品種。"
+              ],
+              [
+                "シラー／シラーズ",
+                "仏北ローヌ、豪バロッサ・ヴァレー",
+                "濃紫色。高タンニン・中〜高酸",
+                "黒コショウ、ブラックベリー、燻製肉、スミレ、ユーカリ",
+                "冷涼な北ローヌはスパイシーで端正、温暖な豪州は濃厚でジャミー。"
+              ],
+              [
+                "グルナッシュ／ガルナッチャ",
+                "スペイン、仏南ローヌ・ルーション",
+                "やや淡いルビー。高アルコール・低〜中タンニン・低〜中酸",
+                "ラズベリージャム、白コショウ、乾燥ハーブ、甘草",
+                "乾燥と強風に強い。南ローヌ「GSM」ブレンドの中核。"
+              ],
+              [
+                "ネッビオーロ",
+                "伊ピエモンテ（バローロ、バルバレスコ）",
+                "レンガ色を帯びた淡色。極めて高いタンニンと酸",
+                "バラ、タール、チェリー、トリュフ、ドライフラワー",
+                "霧（ネッビア）の晩秋に収穫される超晩熟種。熟成で極上の官能性を開花。"
+              ],
+              [
+                "サンジョヴェーゼ",
+                "伊トスカーナ（キャンティ、ブルネッロ）",
+                "中〜淡いルビー。高酸・中高タンニン",
+                "サワーチェリー、ドライトマト、紅茶、タイム、土",
+                "トマトソースや肉料理との相性が最高峰。クローンによる多様性が大きい。"
+              ],
+              [
+                "テンプラニーリョ",
+                "西リオハ、リベラ・デル・ドゥエロ",
+                "濃いルビー。中酸・中〜高タンニン",
+                "ブラックベリー、イチゴ、レザー、タバコ、ディル",
+                "早熟が名の由来。アメリカンオーク熟成の古典派リオハはバニラ・ココナッツ香。"
+              ],
+              [
+                "マルベック",
+                "仏カオール、アルゼンチン（メンドーサ）",
+                "不透明な濃い紫。中酸・中高タンニン",
+                "ブラックベリー、プラム、スミレ、カカオ、スパイス",
+                "アルゼンチン高地の強い紫外線と寒暖差でしなやかかつ芳醇に確立。"
+              ],
+              [
+                "マスカット・ベーリーA",
+                "日本（山梨・長野・山形など）",
+                "明るいルビー色。低タンニン・中酸",
+                "キャンディ、イチゴ、綿菓子、スミレ",
+                "川上善兵衛が1927年に生み出した日本固有交配品種。樽熟成でスパイスやカカオも。"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5.2 主要な白ブドウ品種（9種詳解）",
+        "summary": "シャルドネ、ソーヴィニヨン・ブラン、リースリング、甲州等",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "品種名",
+              "原産・代表産地",
+              "酸度・ボディ・スタイル",
+              "代表的なアロマ・風味",
+              "特徴・応用知識"
+            ],
+            "rows": [
+              [
+                "シャルドネ",
+                "仏ブルゴーニュ・シャンパーニュ、米カリフォルニア、豪州",
+                "中〜高酸。ステンレスタンク〜樽熟成まで千差万別",
+                "青リンゴ、レモン、白桃、バター、ヘーゼルナッツ、バニラ",
+                "「醸造家のキャンバス」。シャブリは鉱物・高酸、ナパやムルソーはリッチで樽香豊か。"
+              ],
+              [
+                "ソーヴィニヨン・ブラン",
+                "仏ロワール・ボルドー、NZマールボロ",
+                "高い酸。軽快〜中ボディ・辛口",
+                "グレープフルーツ、ライム、青草、ハーブ、パッションフルーツ",
+                "メトキシピラジンやチオール化合物による鋭く爽快なアロマ。NZ産はトロピカル香。"
+              ],
+              [
+                "リースリング",
+                "独モーゼル・ラインガウ、仏アルザス、豪クレア",
+                "極めて高い酸。極辛口〜極甘口まで対応",
+                "ライム、白桃、アプリコット、蜂蜜、ペトロール（灯油香）",
+                "高い酸のおかげで極上の長期熟成力。熟成するとTDNによる独特のペトロール香。"
+              ],
+              [
+                "ゲヴュルツトラミネール",
+                "仏アルザス、伊アルト・アディジェ",
+                "低〜中酸。芳醇・オイリー・フルボディ",
+                "ライチ、バラの花びら、ジンジャー、スパイス",
+                "アロマティック品種の筆頭。中華やエスニック、スパイス料理と好相性。"
+              ],
+              [
+                "ピノ・グリ／ピノ・グリージョ",
+                "仏アルザス、伊北部、米オレゴン",
+                "中酸（冷涼地は高酸）。果皮が灰紫色",
+                "洋ナシ、白桃、蜂蜜、アーモンド",
+                "伊北部は軽快・ドライ、アルザスは豊潤で骨格が太い。"
+              ],
+              [
+                "シュナン・ブラン",
+                "仏ロワール、南アフリカ",
+                "極めて高い酸。辛口・発泡・貴腐甘口まで多彩",
+                "カリン、リンゴ、蜂蜜、湿った藁、カモミール",
+                "南アフリカの古木（オールドヴァイン）が近年国際的に高評価。"
+              ],
+              [
+                "セミヨン",
+                "仏ボルドー（ソーテルヌ、ペサック）、豪ハンター",
+                "低〜中酸（豪州は高酸）。厚みあるテクスチャー",
+                "イチジク、蜂蜜、蜜蝋、マーマレード",
+                "果皮が薄く貴腐菌（Botrytis cinerea）が付きやすい。ソーテルヌの主役。"
+              ],
+              [
+                "アルバリーニョ",
+                "西リアス・バイシャス、ポルトガル",
+                "高い酸。爽快・塩味・ミネラル感",
+                "白桃、アプリコット、柑橘の皮、潮風",
+                "大西洋沿岸の冷涼湿潤な気候で育ち、魚介類と無類の相性。"
+              ],
+              [
+                "甲州",
+                "日本（山梨県勝沼など）",
+                "穏やかな酸・軽快・繊細な苦味（フェノール）",
+                "ユズ、カボス、和柑橘、白い花、吟醸香",
+                "日本固有種（欧州系と東アジア系の交雑説が有力）。出汁や醤油に寄り添う。"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "6.1 フランス主要銘醸地と格付け",
+        "summary": "ボルドー左岸／右岸／ソーテルヌ、ブルゴーニュ、シャンパーニュ、ローヌ、ロワール、アルザス",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "テロワール（土壌・地形・気候・歴史的栽培醸造文化の総体）を厳格に保護するのがAOC／AOP制度です。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "ボルドー左岸（メドック、グラーヴ、ペサック・レオニャン）：水はけと蓄熱性に優れる砂利質土壌。晩熟なカベルネ・ソーヴィニヨン主体。「1855年メドック格付け」第1級5大シャトーはラフィット・ロートシルト、ラトゥール、マルゴー、ムートン・ロートシルト（1973年昇格）、オー・ブリオン（グラーヴ）。",
+              "ボルドー右岸（サン・テミリオン、ポムロール）：冷たく保水性の高い粘土・石灰岩質土壌。早熟なメルローやカベルネ・フラン主体。ポムロールには公式格付けがないがペトリュスやル・パンなど伝説的シャトーが存在。",
+              "ソーテルヌ／バルサック：ガロンヌ川とシロン川の温度差による朝霧が貴腐菌を生む。セミヨン主体の極甘口（シャトー・ディケムなど）。",
+              "ブルゴーニュ：単一品種（赤ピノ・ノワール／白シャルドネ）×畑単位（クリマ）。格付けは①グラン・クリュ（約1〜2%）＞②プルミエ・クリュ＞③村名＞④地域名。北からシャブリ（キンメリジャン土壌）、コート・ド・ニュイ（ロマネ・コンティ等）、コート・ド・ボーヌ（ムルソー、モンラッシェ等）、シャロネーズ、マコネ、ボジョレー（ガメイ種・MC法）。",
+              "シャンパーニュ：北緯49度付近の冷涼な白亜（チョーク）質土壌。シャルドネ、ピノ・ノワール、ムニエが三大品種。ブラン・ド・ブラン／ブラン・ド・ノワール。",
+              "ローヌ渓谷：北部（急斜面シラー、白ヴィオニエ＝コンドリュー）と南部（丸石土壌、温暖でグルナッシュ主体GSM＝シャトーヌフ・デュ・パプ）。",
+              "ロワール渓谷：ミュスカデ、シュナン・ブラン（ヴーヴレ、サヴニエール）、ソーヴィニヨン・ブラン（サンセール、プイィ・フュメ）、カベルネ・フラン（シノン）。",
+              "アルザス：ヴォージュ山脈東側の雨陰効果で乾燥・晴天が多い。リースリング、ゲヴュルツトラミネール等の単一品種名でラベル表記。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "6.2 イタリア・スペイン・ドイツ・新世界・日本ワイン",
+        "summary": "各国格付け・代表生産者と「旧世界 vs 新世界」のラベル読み方",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "国・地域",
+              "主要産地・格付け",
+              "象徴的なワイン・スタイル",
+              "代表的な生産者・ワイナリー"
+            ],
+            "rows": [
+              [
+                "イタリア（DOCG最上位）",
+                "ピエモンテ、トスカーナ、ヴェネト、シチリア等",
+                "バローロ／バルバレスコ、キャンティ・クラシコ／ブルネッロ、アマローネ、スーパータスカン",
+                "ガヤ、ジャコモ・コンテルノ、アンティノリ、サッシカイア、クインタレッリ"
+              ],
+              [
+                "スペイン（DOCa最上位）",
+                "リオハ、プリオラート、リベラ・デル・ドゥエロ、リアス・バイシャス",
+                "テンプラニーリョ樽熟成（クリアンサ→レセルバ→グラン・レセルバ）、ガルナッチャ、カヴァ",
+                "ベガ・シシリア、マルケス・デ・リスカル、ロペス・デ・エレディア、アルバロ・パラシオス"
+              ],
+              [
+                "ドイツ（プレディカーツヴァイン等）",
+                "モーゼル、ラインガウ、ファルツ、バーデン",
+                "急斜面スレート土壌リースリング。収穫時糖度階級（カビネット→シュペートレーゼ→アウスレーゼ→BA→TBA／アイスヴァイン）",
+                "エゴン・ミュラー、J.J.プリュム、ロバート・ヴァイル、ドクター・ローゼン"
+              ],
+              [
+                "アメリカ（AVA）",
+                "カリフォルニア（ナパ、ソノマ）、オレゴン（ウィラメット）",
+                "ナパの濃密なカベルネ、ソノマの冷涼シャルドネ・ピノ。1976年「パリスの審判」で世界を震撼。",
+                "オーパス・ワン、スクリーミング・イーグル、ロバート・モンダヴィ、リッジ、ドメーヌ・ドルーアン"
+              ],
+              [
+                "豪州・NZ・南米",
+                "豪バロッサ／マーガレットリバー、NZマールボロ／セントラルオタゴ、チリ、アルゼンチン",
+                "豪州シラーズ、NZの鮮烈なSB・ピノ、チリの高コスパ・カベルネ、アルゼンチン高地マルベック",
+                "ペンフォールズ、クラウディ・ベイ、コンチャ・イ・トロ、カテナ・サパータ"
+              ],
+              [
+                "日本ワイン",
+                "山梨（勝沼・北杜）、長野（千曲川・桔梗ヶ原・高山村）、北海道（余市・空知）、山形",
+                "国産ブドウ100%で国内醸造。甲州、MBA、冷涼北海道のピノや長野のメルロー・シャルドネ",
+                "シャトー・メルシャン、グレイスワイン、フジクレール、ドメーヌ・タカヒコ、小布施ワイナリー、城戸ワイナリー"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "旧世界 vs 新世界の読み方：旧世界（仏・伊等）は「産地名（シャブリ、バローロ）」を主役にしてテロワールを示すのに対し、新世界（米・豪・チリ等）は「品種名（カベルネ、シャルドネ）」を大きく表示します。近年は双方で融合が進んでいます。"
+          }
+        ]
+      },
+      {
+        "title": "7 テイスティング・提供温度・デキャンタージュ・グラスの科学",
+        "summary": "外観→香り→味わい→総合評価の4段階と赤ワイン「常温」の注意点",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "外観：清澄度、色調（白は緑がかったレモン→黄金・琥珀へ、赤は紫がかったルビー→ガーネット・レンガへ）、粘性（度数や糖度の指標）。",
+              "香り：回さずに嗅ぐ「第一印象」と、スワリング後の開いた香りを比較し、第1・第2・第3アロマを特定。",
+              "味わい：甘味、酸味、タンニン、アルコール感、ボディ、フレーバー、余韻（フィニッシュ）の長さ。",
+              "提供温度の原則：スパークリング・甘口は6℃〜8℃、軽快な白は8℃〜10℃、樽熟成の白・オレンジは11℃〜13℃、ライトな赤（ピノ等）は13℃〜15℃、フルボディの赤（カベルネ等）は16℃〜18℃。「赤は常温」は欧州の石造りの部屋（約16〜18℃）基準のため日本の夏では高すぎます。",
+              "デキャンタージュの2目的：①長期熟成赤ワインの澱（おり）除去、②固く閉じた若いワインのエアレーション（開かせる）。",
+              "グラスの科学：ブルゴーニュ型（丸く大きいバルーン）は繊細なピノの香りを溜め込み、ボルドー型（縦長チューリップ）はタンニンと酸を穏やかに統合します。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sake",
+    "label": "日本酒",
+    "part": "第3部（第8〜11章）",
+    "categoryFilter": "日本酒",
+    "title": "日本酒の基本・特定名称酒（全8種類）",
+    "intro": "日本酒（清酒）は米・米麹・水を主原料とし、同一タンク内で糖化と発酵が同時進行する「並行複発酵」によって醸される醸造酒です。原材料（醸造アルコール添加の有無）・精米歩合・香味／色沢の要件によって、8種類の特定名称酒と普通酒に分かれます。",
+    "tableCaption": "特定名称酒の分類体系（全8種類）",
+    "tableHeaders": [
+      "特定名称",
+      "主原料",
+      "精米歩合",
+      "特徴・香味の傾向"
+    ],
+    "tableRows": [
+      [
+        "純米大吟醸酒",
+        "米・米麹",
+        "50%以下",
+        "吟醸造り。特に華やかな香りと澄み切った繊細な味わい。雑味が極めて少ない。"
+      ],
+      [
+        "純米吟醸酒",
+        "米・米麹",
+        "60%以下",
+        "吟醸造り。フルーティーな吟醸香と米由来の穏やかな旨味の調和。"
+      ],
+      [
+        "特別純米酒",
+        "米・米麹",
+        "60%以下（または特別な製造方法）",
+        "香味・色沢が特に良好で、食中酒として幅広い味わい。"
+      ],
+      [
+        "純米酒",
+        "米・米麹",
+        "規定なし",
+        "米のふくらみ、旨味、コク、酸味がしっかり感じられる。燗酒にも好適。"
+      ],
+      [
+        "大吟醸酒",
+        "米・米麹・醸造アルコール",
+        "50%以下",
+        "吟醸造り。醸造アルコールの少量添加で吟醸香がより華やかに引き立ちキレが増す。"
+      ],
+      [
+        "吟醸酒",
+        "米・米麹・醸造アルコール",
+        "60%以下",
+        "吟醸造り。軽快で爽やか、香りが立ちやすい食前〜食中向け。"
+      ],
+      [
+        "特別本醸造酒",
+        "米・米麹・醸造アルコール",
+        "60%以下（または特別な製造方法）",
+        "香味・色沢が特に良好で、スッキリとした飲み口。"
+      ],
+      [
+        "本醸造酒",
+        "米・米麹・醸造アルコール",
+        "70%以下",
+        "醸造アルコール添加上限は白米重量の10%以下。淡麗でキレのある味わい。"
+      ]
+    ],
+    "tips": [
+      "精米歩合60%とは玄米の外側40%を削り、中心部60%のみを使うことを意味します。",
+      "特定名称酒の醸造アルコール添加はコスト削減ではなく、脂溶性・揮発性の吟醸香を引き立て、味を引き締めて劣化（火落ち）を防ぐ設計技術です。",
+      "「生酒」は火入れを一度も行わないため要冷蔵。「ひやおろし／秋あがり」は春に搾って夏熟成し秋に出荷する生詰酒に多いスタイルです。"
+    ],
+    "details": [
+      {
+        "title": "8.2 日本酒造りの全工程（「一麹、二酛、三造り」）",
+        "summary": "精米・麹（総破精／突き破精）・酒母（速醸／生酛／山廃）・三段仕込み・上槽・火入れ4区分",
+        "blocks": [
+          {
+            "type": "ol",
+            "items": [
+              "精米・洗米・浸漬・蒸米：外層のタンパク質・脂質を削り、秒単位の限定吸水で水分を制御し、「外硬内軟」に蒸し上げる。",
+              "麹（こうじ）造り（約48時間）：蒸米に黄麹菌を振りかけ麹室（30〜40℃・高湿度）で繁殖。米表面全体に広がる「総破精」は純米系、内部へ点状に食い込む「突き破精」は吟醸系に多用。",
+              "酒母（しゅぼ／酛）造り（約2〜4週間）：雑菌を防ぐ「酸」を準備する工程。①速醸酛（醸造用乳酸添加・約2週間・クリーン）、②生酛（自然乳酸菌＋山卸・約4週間・濃醇で燗映え）、③山廃酛（山卸を省き酵素で溶かす・野生的で奥深いコク）。",
+              "醪（もろみ）仕込み＝三段仕込み：添・仲・留の3回（4日間）に分け段階的に仕込む。吟醸酒は10℃以下の低温で約1か月発酵させカプロン酸エチル等を生成。",
+              "上槽（じょうそう／搾り）：袋吊り（雫搾り）、槽搾り、ヤブタ式、遠心分離機。搾る時間帯で「あらばしり（微発泡・フレッシュ）」「中取り／中汲み（最良バランス）」「責め（力強い）」に分かれる。",
+              "濾過・火入れ・貯蔵：60℃〜65℃で低温殺菌。回数により①生酒（0回）、②生詰酒（貯蔵前1回・ひやおろし等）、③生貯蔵酒（出荷前1回）、④通常火入れ（2回）。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "9.1 代表的な酒造好適米（9品種一覧）",
+        "summary": "山田錦、五百万石、美山錦、雄町、愛山、出羽燦々、越淡麗、亀の尾、八反錦",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "酒米は①大粒で割れにくい、②中心部に白い不透明部分「心白（しんぱく）」が大きい、③タンパク質・脂質が少ない、という3条件を備えます。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "品種名",
+              "主産地・誕生経緯",
+              "粒の特徴・適性",
+              "酒質・香味の傾向",
+              "代表採用・補足"
+            ],
+            "rows": [
+              [
+                "山田錦",
+                "兵庫県（1936年命名：山田穂×短稈渡船）",
+                "大粒で心白が極めて大きく高精米に耐える。倒伏しやすい。",
+                "圧倒的な膨らみ、上品な甘み、きめ細かい余韻。",
+                "「酒米の王様」。特A地区（東条・吉川・三木）が最高峰。"
+              ],
+              [
+                "五百万石",
+                "新潟県（1957年命名）",
+                "心白は線状でやや小さく、50%超の高精米では割れやすいことも。",
+                "スッキリした淡麗辛口、軽快でクリアなキレ。",
+                "新潟の淡麗辛口の功労品種。生産量2位クラス。"
+              ],
+              [
+                "美山錦",
+                "長野県（1978年命名：たかね錦の突然変異）",
+                "寒冷地に極めて強く東北・北陸・信州で広く栽培。",
+                "軽快・爽やかでやや硬質な凛とした輪郭。",
+                "長野・秋田・山形などの主力酒米。"
+              ],
+              [
+                "雄町",
+                "岡山県（1859年発見：最古の純系品種）",
+                "大粒・軟質で溶けやすい。稲背が高く栽培至難。",
+                "野性的でグラマラスな濃醇旨口、深いコクと酸味。",
+                "山田錦・五百万石のルーツ。「オマチスト」を生む。"
+              ],
+              [
+                "愛山",
+                "兵庫県（1941年交配：愛船117×山雄67）",
+                "心白が大きく割れやすいため高度な扱いが必要。",
+                "濃密で甘美、華やかでジューシー、厚みあるボディ。",
+                "十四代、而今、飛露喜、新政等が奪い合う希少米。"
+              ],
+              [
+                "出羽燦々",
+                "山形県（1995年育成）",
+                "山形が米・麹・酵母すべて県産で造る中核。",
+                "柔らかくふくよかで華やかな香りと軽快な甘み。",
+                "「DEWA33」ブランドとして統一基準で醸造。"
+              ],
+              [
+                "越淡麗",
+                "新潟県（2004年育成：山田錦×五百万石）",
+                "高精米適性と栽培しやすさを両立。",
+                "五百万石の透明感と山田錦のふくよかな膨らみ。",
+                "新潟の高級純米大吟醸の看板品種。"
+              ],
+              [
+                "亀の尾",
+                "山形県（1893年発見）",
+                "寒害に強くコシヒカリ等の祖先となった古品種。",
+                "米本来の素朴な旨味、心地よい渋味とキレ。",
+                "漫画『夏子の酒』の「龍錦」のモデル。"
+              ],
+              [
+                "八反錦",
+                "広島県",
+                "軟水醸造に適した広島の主要品種。",
+                "すっきりしつつ柔らかな口当たり、バランスの良い旨味。",
+                "賀茂鶴、雨後の月、寶剣など瀬戸内の銘酒。"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "9.2 水の科学：硬水仕込み（男酒）と軟水仕込み（女酒）",
+        "summary": "灘の宮水と伏見・西条の軟水、鉄分上限0.02mg/L",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "日本酒成分の約80%は水です。カルシウム・マグネシウム・カリウム・リン酸は酵母の栄養となり発酵を左右する一方、鉄分は褐変・劣化の原因となるため上限0.02mg/L以下が求められます。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "硬水仕込み（男酒）：兵庫県・灘の「宮水」が象徴。リン酸・カリウム・カルシウムが豊富かつ鉄分極少。発酵が力強く進み、キレのある辛口の酒質に。",
+              "軟水仕込み（女酒）：京都・伏見の地下水や広島・西条の水が代表。発酵が穏やかに低温で進み、きめ細かく柔らかな芳醇酒質に。明治時代に広島の三浦仙三郎が「軟水醸造法」を確立。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "10 伝統的5大杜氏集団と主要酒処9地域マップ",
+        "summary": "南部・越後・但馬・能登・広島杜氏と代表的な蔵元・銘柄",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "南部杜氏（岩手）：日本最大の杜氏集団。寒冷地ゆえの低温管理と端正できれいな味わい。",
+              "越後杜氏（新潟）：淡麗辛口・低温長期発酵のスペシャリスト。",
+              "但馬杜氏（兵庫）：灘の宮水と山田錦を扱い、力強く重厚でキレのある酒造り。",
+              "能登杜氏（石川）：濃厚で芳醇、深い旨味の「能登流」。吟醸造りの先駆者も多い。",
+              "広島杜氏（安芸津・広島）：軟水醸造法を生み出し、全国新酒鑑評会で輝かしい実績。"
+            ]
+          },
+          {
+            "type": "table",
+            "headers": [
+              "地域",
+              "地理・気候・水質",
+              "代表的スタイル",
+              "有名な蔵元・代表銘柄"
+            ],
+            "rows": [
+              [
+                "兵庫・灘（灘五郷）",
+                "六甲おろしと宮水（硬水）、特A山田錦",
+                "力強い辛口・男酒、伝統的大規模醸造と高品質の両立",
+                "菊正宗、白鶴、剣菱、白鷹、大関、澤之鶴"
+              ],
+              [
+                "京都・伏見",
+                "良質な中軟水（伏見七名水）、穏やかな気候",
+                "きめ細かく柔らかな甘味と旨味・女酒",
+                "月桂冠、黄桜、松竹梅、澤屋まつもと、招徳、玉乃光"
+              ],
+              [
+                "新潟県",
+                "豪雪による超軟水・五百万石と越淡麗",
+                "淡麗辛口（近年は芳醇・モダンも増加）",
+                "八海山、久保田、菊水、越乃寒梅、〆張鶴、荷札酒"
+              ],
+              [
+                "山形県",
+                "出羽三山・鳥海山の伏流水、出羽燦々",
+                "フルーティーで透明感と圧倒的バランス",
+                "十四代、出羽桜、くどき上手、上喜元、楯野川、榮光富士"
+              ],
+              [
+                "秋田県",
+                "豪雪・寒冷、秋田酵母・美山錦・酒こまち",
+                "芳醇旨口から先進的な生酛・木桶・低アルまで革新の宝庫",
+                "新政、飛良泉、刈穂、雪の茅舎、山本、花邑"
+              ],
+              [
+                "山口県",
+                "瀬戸内の穏やかな気候、軟水",
+                "データ駆動のモダン純米大吟醸",
+                "獺祭、東洋美人、雁木、貴、五橋"
+              ],
+              [
+                "広島・西条",
+                "山に囲まれた盆地、軟水醸造法発祥",
+                "ふくよかで香り高い軟水由来の優しい酒質",
+                "賀茂鶴、賀茂泉、亀齢、雨後の月、寶剣、富久長"
+              ],
+              [
+                "佐賀・福岡（九州）",
+                "筑後川流域など米どころ、温暖",
+                "濃醇で甘旨口、食事を支える酒",
+                "鍋島、東一、三井の寿、田中六五、庭のうぐいす"
+              ],
+              [
+                "三重・奈良・長野",
+                "清流と盆地・高地の寒暖差",
+                "モダンでジューシー、フレッシュな無濾過生原酒",
+                "而今、作、風の森、みむろ杉、信州亀齢"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "11.1〜11.3 ラベル指標・燗酒9温度帯・特殊製法",
+        "summary": "日本酒度・酸度・アミノ酸度、雪冷え（5℃）〜飛び切り燗（55℃超）、貴醸酒・木桶・古酒",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "日本酒度：蒸留水（1.000）を0とし、糖分が多く重い酒をマイナス、少なく発酵が進んだ軽い酒をプラスで表示。酸度やアルコール度数で体感は変わる。",
+              "酸度：コハク酸・リンゴ酸・乳酸等の総量。1.3〜1.5前後が標準。高いと輪郭が引き締まり脂っこい料理を流す。",
+              "アミノ酸度：旨味・コク成分量。1.2〜1.5前後が標準。高いと濃厚・複雑で燗映えしやすい。"
+            ]
+          },
+          {
+            "type": "table",
+            "headers": [
+              "呼び名",
+              "温度帯",
+              "味わいの変化・向いている酒質"
+            ],
+            "rows": [
+              [
+                "雪冷え（ゆきびえ）",
+                "約5℃",
+                "引き締まった酸とシャープなキレ。生酒、大吟醸、スパークリング。"
+              ],
+              [
+                "花冷え（はなびえ）",
+                "約10℃",
+                "フルーティーな吟醸香が心地よく開く。吟醸、純米吟醸。"
+              ],
+              [
+                "涼冷え（すずびえ）",
+                "約15℃",
+                "香り・酸・旨味の輪郭が立体的に出やすい。多くのモダン純米酒。"
+              ],
+              [
+                "日向燗（ひなたかん）",
+                "約30℃",
+                "冷たさが抜け柔らかな香りが出始める。生酛・純米酒。"
+              ],
+              [
+                "人肌燗（ひとはだかん）",
+                "約35℃",
+                "体温に近く米の甘味とふくらみが自然に広がる。"
+              ],
+              [
+                "ぬる燗（ぬるかん）",
+                "約40℃",
+                "最も汎用性の高い黄金温度帯。旨味・コク・酸の調和が最高潮。"
+              ],
+              [
+                "上燗（じょうかん）",
+                "約45℃",
+                "香りが引き締まり後口のキレがシャープに際立つ。本醸造、熟成純米。"
+              ],
+              [
+                "熱燗（あつかん）",
+                "約50℃",
+                "アルコールが立ち上がりシャープな辛口に感じる。"
+              ],
+              [
+                "飛び切り燗",
+                "約55℃以上",
+                "強烈なキレ。しっかりしたボディの辛口酒や古酒・生酛系。"
+              ]
+            ]
+          },
+          {
+            "type": "ul",
+            "items": [
+              "貴醸酒：留仕込みで「水の代わりに日本酒」を使う贅沢な製法。蜂蜜やアプリコットのような極甘口・高酸味のデザート酒。",
+              "木桶仕込み：吉野杉等の大木桶で発酵。蔵付き乳酸菌・酵母が微細な木の香と複雑な奥行きを付与。",
+              "古酒（熟成日本酒）：数年〜数十年熟成させメイラード反応により琥珀色〜黒褐色へ。ソトロン系のナッツ・ドライフルーツ香。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "beer",
+    "label": "ビール・他醸造",
+    "part": "第4部（第12〜14章）",
+    "categoryFilter": "ビール・発泡酒",
+    "title": "ビールの原料・発酵タイプと基本スタイル",
+    "intro": "ビールの基本原料は「麦芽（モルト）・ホップ・水・酵母」の4つ（1516年バイエルン・ドイツビール純粋令の原則）。ホップは①苦味（イソα酸）、②香り（モノテルペン等）、③抗菌性、④泡持ち向上の4役を担い、苦味の強さはIBU（国際苦味単位）で表されます。",
+    "tableCaption": "発酵形式による3大分類",
+    "tableHeaders": [
+      "分類",
+      "酵母・発酵温度",
+      "発酵・熟成期間",
+      "香味・飲み口の特徴",
+      "代表スタイル"
+    ],
+    "tableRows": [
+      [
+        "エール（上面発酵）",
+        "Saccharomyces cerevisiae／15℃〜25℃",
+        "短期間（数日〜1週間）",
+        "フルーティーで複雑なエステル香、豊かなボディ。",
+        "ペールエール、IPA、ヴァイツェン、スタウト、ベルジャンホワイト、セゾン"
+      ],
+      [
+        "ラガー（下面発酵）",
+        "Saccharomyces pastorianus／5℃〜12℃",
+        "低温長期熟成（数週間〜数か月）",
+        "スッキリと澄んだ味わい、爽快なノド越し、キレ。",
+        "ピルスナー、ヘレス、ボック、メルツェン、シュバルツ"
+      ],
+      [
+        "自然発酵（ランビック等）",
+        "野生酵母・乳酸菌（ブレタノマイセス等）",
+        "1年〜3年の長期木樽熟成",
+        "強烈な酸味、馬小屋・革・果実皮のような野性的アロマ。",
+        "ランビック、グーズ、クリーク"
+      ]
+    ],
+    "tips": [
+      "IBUの目安は、ピルスナーが20〜35前後、アメリカンIPAは50〜100超です。",
+      "八王子市の「高尾ビール」や福生市の「多摩の恵」など、多摩エリアはクラフトビールも豊富です。",
+      "日本の酒税法では、麦芽比率や使用できる副原料によって「ビール」「発泡酒」「新ジャンル」が区分されます。"
+    ],
+    "details": [
+      {
+        "title": "12.2 主要ビアスタイル詳解（8スタイル）",
+        "summary": "ピルスナー、IPA／ヘイジーIPA、ヴァイツェン、ベルジャンホワイト、スタウト、セゾン、ゴーゼ、バレルエイジド",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "ピルスナー：1842年チェコ・プルゼニ誕生の世界最大シェア淡色ラガー。ザーツホップの気品ある苦味と爽快なキレ。",
+              "ペールエール／IPA：大航海時代に腐敗防止でホップを大量投入した歴史が由来（諸説あり）。米国ホップ（カスケード、シトラ等）のウエストコーストIPA、濁りありジューシーなヘイジーIPAが世界的人気。",
+              "ヴァイツェン／ヴァイスビア：独バイエルンの小麦ビール（小麦麦芽50%以上）。バナナ（酢酸イソアミル）とクローブ（4-VG）香。",
+              "ベルジャンホワイト：未発芽小麦にコリアンダーシードとオレンジピールを加えた爽やかなスタイル（ヒューガルデン等）。",
+              "スタウト／ポーター：ロースト大麦・濃色麦芽によるコーヒーやビターチョコ香。ギネス等のドライスタウトは度数4.2%前後で窒素ガスによりクリーミーな泡。",
+              "セゾン：ベルギー農家のファームハウスエール。ドライでスパイシー、爽快な酸味とキレ。",
+              "ゴーゼ／ベルリナー・ヴァイセ：乳酸菌で酸味をつけたサワーエール。ゴーゼは少量の塩とコリアンダーを加える。",
+              "バレルエイジドビール（応用）：インペリアルスタウトやバーレイワイン（度数10%超）をバーボン・シェリー・ワイン樽で熟成した食後向け最高峰ジャンル。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "13.1 世界のビール文化と主要醸造所（水質の歴史的必然）",
+        "summary": "独・ベルギー・チェコ・英愛・米・日本の文化と代表ブルワリー",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "国・地域",
+              "ビール文化の特徴",
+              "象徴的な制度・スタイル",
+              "代表醸造所・ブランド"
+            ],
+            "rows": [
+              [
+                "ドイツ",
+                "ビール純粋令による厳格な品質主義。地域個性強。",
+                "ヴァイツェン／ヘレス、ケルシュ、アルト、ラオホ",
+                "ヴァイエンシュテファン、パウラーナー、シュレンケルラ、ビットブルガー"
+              ],
+              [
+                "ベルギー",
+                "ユネスコ無形文化遺産。副原料や多様な酵母で世界一の多様性。",
+                "トラピストビール（修道院監督・非営利）、ランビック、トリペル",
+                "ウェストマール、シメイ、ロシュフォール、オルヴァル、デュベル、カンティヨン"
+              ],
+              [
+                "チェコ",
+                "1人あたり消費量世界トップクラス。軟水とボヘミアン・ピルスナー。",
+                "繊細な泡の注ぎ方（ハラディンカ、シュニット、ミルコ等）",
+                "ピルスナー・ウルケル、ブドヴァル"
+              ],
+              [
+                "イギリス・アイルランド",
+                "パブ文化とセラー温度（12℃前後）のリアルエール。",
+                "ビター、ESB、ポーター、ドライスタウト、スコッチエール",
+                "ギネス、フラーズ、バス、サミエル・スミス"
+              ],
+              [
+                "アメリカ",
+                "1970年代後半以降のクラフトビール革命を牽引。",
+                "アメリカンIPA、ヘイジーIPA、バレルエイジド・スタウト",
+                "シエラネバダ、ストーン、ラグニタス、ファウンダーズ、ブルックリン"
+              ],
+              [
+                "日本",
+                "大手4社の精密ラガー技術と1994年酒税法改正後のクラフト隆盛。",
+                "ジャパン・ピルスナー、柚子・山椒など和素材クラフト",
+                "アサヒ、キリン、サッポロ、サントリー、ヤッホー、常陸野ネスト、コエド、うちゅう、伊勢角屋"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "水質とビアスタイルの歴史的必然：超軟水のチェコ（プルゼニ）は繊細なピルスナーを生み、石膏（硫酸カルシウム）豊富な硬水のイギリス（バートン・オン・トレント）はホップの苦味を引き立てるIPAを生みました。炭酸塩の多いロンドンやダブリンでは酸性の高い濃色麦芽でpHバランスを取るためスタウト・ポーターが発展しました。"
+          }
+        ]
+      },
+      {
+        "title": "14 その他の醸造酒（シードル・ミード・黄酒・マッコリ）",
+        "summary": "リンゴ・蜂蜜・もち米・ヌルク麹による世界の伝統醸造酒",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "シードル（Cider／Sidra）：リンゴ果汁の醸造酒。仏ブルターニュ・ノルマンディー、西バスク（高い位置から注ぐエスカンシアール）、英、長野・青森が銘醸地。洋ナシ版はペリー（ポワレ）。",
+              "ミード（蜂蜜酒）：人類最古の酒ともされ「ハネムーン（蜜月）」の語源とも言われる単発酵酒。甘口〜スパイス・ベリーを加えたメロメルまで多様。",
+              "黄酒（ホワンチュウ）・紹興酒：中国のもち米・麦麹を用いた並行複発酵酒。浙江省紹興市で鑑湖の湧水を使い3年以上陶製甕で熟成したものが紹興酒。ソトロン様の深みで中華の油脂を洗い流す。",
+              "マッコリ：朝鮮半島のもち米・麦に「ヌルク」を加えて醸すこさない白濁酒。甘味・酸味・微発泡・乳酸菌のコクが特徴。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "whisky",
+    "label": "ウイスキー・ブランデー",
+    "part": "第5部（第15〜17章）",
+    "categoryFilter": "ウイスキー",
+    "title": "ウイスキーの原酒分類と世界5大産地",
+    "intro": "ウイスキー（Whisky / Whiskey）は、大麦・ライ麦・トウモロコシ・小麦などの穀物を糖化・発酵・蒸留し、木樽（主にオーク樽）で熟成させた蒸留酒です。語源はゲール語の Uisge Beatha（命の水）。アルコール度数は通常40%〜60%超に達します。",
+    "tableCaption": "原酒タイプによる基本分類",
+    "tableHeaders": [
+      "原酒タイプ",
+      "原料・蒸留器",
+      "味わいと特徴"
+    ],
+    "tableRows": [
+      [
+        "モルトウイスキー",
+        "大麦麦芽（モルト）100%／単式蒸留器（ポットスチル）",
+        "原料の個性と重厚なボディ。1蒸留所のみがシングルモルト、複数蒸留所混合がブレンデッドモルト（旧ヴァッテッド）。"
+      ],
+      [
+        "グレーンウイスキー",
+        "トウモロコシ・小麦・ライ麦等＋少量麦芽／連続式蒸留器",
+        "軽快でクリーン、柔らかな甘み（通称サイレント・スピリッツ）。例：知多、富士グレーン。"
+      ],
+      [
+        "ブレンデッドウイスキー",
+        "モルト（骨格・個性）＋グレーン（調和・軽やかさ）",
+        "世界消費量の圧倒的多数。例：ジョニーウォーカー、シーバスリーガル、バランタイン、響、角瓶。"
+      ],
+      [
+        "ブランデー（参考）",
+        "果実酒（主にブドウ）を蒸留・熟成",
+        "華やかな果実香と芳醇な余韻。コニャックはVS〜XO・Hors d'Âge表記。"
+      ]
+    ],
+    "tips": [
+      "世界5大ウイスキーはスコットランド・アイルランド・アメリカ・カナダ・日本。近年は台湾のカバランやインドのアムルットなどニューワールドも国際賞を多数受賞しています。",
+      "温暖な気候の地域（台湾など）では樽熟成が速く進み、短年数でも濃厚な香味になりやすい傾向があります。"
+    ],
+    "details": [
+      {
+        "title": "15.2 ウイスキー製造の重要ポイント（ピート・スチル形状・ボトリング用語）",
+        "summary": "フェノール値ppm、木製発酵槽、リフラックス、ノンチルフィルタード・カスクストレングス・NAS",
+        "blocks": [
+          {
+            "type": "ol",
+            "items": [
+              "製麦（モルティング）とピート：乾燥時にピート（泥炭）を焚くと煙のフェノール類が麦芽に吸着しスモーキー香（燻製・ヨード・焚火）が付与される。強さはppm値で示され、アイラのヘヴィリーピーテッドは40〜50ppm超、オクトモア等は100〜300ppm超。",
+              "発酵槽（ウォッシュバック）の材質：ステンレス製はクリーン＆シャープ。木製（オレゴンパインやカラマツ）は乳酸菌が棲み着き二次的な乳酸発酵でフルーティー＆クリーミーなエステル香を付与。",
+              "ポットスチルの形状と還流（リフラックス）：背が高く首が細くラインアーム上向きは還流が多く軽快・華やか（グレンモーレンジィ等）。背が低く首が太く下向きは還流が少なく重厚・オイリー（マッカラン、ラガヴーリン等）。"
+            ]
+          },
+          {
+            "type": "ul",
+            "items": [
+              "ノンチルフィルタード（非冷却濾過）：低温で白濁する脂肪酸やエステルを取り除かない製法。香味とオイリーな舌触りが残る。",
+              "カスクストレングス（樽出し原酒）：加水調整せず樽から出したままの高度数（50%〜65%前後）で瓶詰め。",
+              "シングルカスク：複数樽をヴァッティングせず、たった1樽の原酒のみを瓶詰めした希少品。",
+              "ノンエイジ（NAS）：熟成年数表記を持たない製品。異なる熟成年数の原酒を組み合わせて新しい個性を表現する手法としても評価。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "16.1 スコッチウイスキー6地域の特徴",
+        "summary": "スペイサイド、ハイランド、アイラ島、キャンベルタウン、ローランド、アイランズ（最低熟成3年）",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "地域名",
+              "地理・気候の特徴",
+              "典型スタイル",
+              "代表的な蒸留所"
+            ],
+            "rows": [
+              [
+                "スペイサイド",
+                "北東部スペイ川流域。蒸留所数が最も密集。",
+                "華やかでフルーティー、ハチミツ、リンゴ、シェリー樽の優雅さ。",
+                "マッカラン、グレンフィディック、グレンリベット、バルヴェニー、グレンファークラス"
+              ],
+              [
+                "ハイランド",
+                "最大面積の北部・東部・西部エリア。",
+                "地域差が極めて大きく華やか〜潮気・ピートまで多様。",
+                "グレンモーレンジィ、ダルモア、オーバン、クライヌリッシュ、グレンゴイン"
+              ],
+              [
+                "アイラ島（Islay）",
+                "南西の島。強風と海霧、豊富なピート湿原。",
+                "強烈なピート煙・ヨード・海藻・潮気（一部ノンピートもあり）。",
+                "ラフロイグ、アードベッグ、ラガヴーリン、ボウモア、カリラ、ブルックラディ"
+              ],
+              [
+                "キャンベルタウン",
+                "キンタイア半島先端。かつての世界的首都。",
+                "塩気、オイリーさ、微かなピートとフルーツの複雑性。",
+                "スプリングバンク、グレンスコシア、キルケラン"
+              ],
+              [
+                "ローランド",
+                "南部平坦地。伝統的に3回蒸留が多かった。",
+                "軽快、繊細、シトラスや草花、優しいモルトの甘味。",
+                "オーヘントッシャン、グレンキンチー、ローズバンク"
+              ],
+              [
+                "アイランズ",
+                "スカイ島、オークニー諸島、ジュラ島等。",
+                "海風の潮気、胡椒、穏やかなピート。",
+                "タリスカー、ハイランドパーク、アラン、ジュラ"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "16.2 アイリッシュ・アメリカン・カナディアン・ジャパニーズ",
+        "summary": "法的要件・チャコールメローイング・ジャパニーズ自主基準（2021年〜）",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "産地",
+              "法的要件・製法の核",
+              "主な香味プロファイル",
+              "代表的な蒸留所・銘柄"
+            ],
+            "rows": [
+              [
+                "アイリッシュ",
+                "最低熟成3年。伝統的に3回蒸留が多くピート非使用。未発芽大麦を使うポットスチルウイスキーが固有種。",
+                "驚くほど滑らかで軽快、リンゴ・バニラ・穀物の優しい甘味。",
+                "ジェムソン、ブッシュミルズ、レッドブレスト、ミドルトン"
+              ],
+              [
+                "バーボン（米）",
+                "トウモロコシ51%以上、80%以下で蒸留、内側を焦がした新チャー・ホワイトオーク樽熟成。",
+                "濃厚なバニラ、キャラメル、ココナッツ、メープル、力強い甘味とスパイス。",
+                "メーカーズマーク、バッファロー・トレース、ウッドフォードリザーブ、ワイルドターキー、ブラントン"
+              ],
+              [
+                "テネシー（米）",
+                "バーボン要件に加え、サトウカエデ木炭で濾過（チャコール・メローイング）。",
+                "バーボンよりまろやかでスムース、ほのかな焦がし甘味。",
+                "ジャック・ダニエル、ジョージ・ディッケル"
+              ],
+              [
+                "ライ（米）",
+                "原料にライ麦51%以上。",
+                "ドライ、コショウ、シナモン、クローブ、鋭く力強いスパイス感。",
+                "サゼラック・ライ、ノブクリーク・ライ、ホイッスルピッグ"
+              ],
+              [
+                "カナディアン",
+                "軽やかなトウモロコシベースにライ麦のフレーバリング原酒をブレンド。",
+                "5大ウイスキー中で最も軽快・クリーン。カクテルに最適。",
+                "クラウンローヤル、カナディアンクラブ、アルバータプレミアム"
+              ],
+              [
+                "ジャパニーズ",
+                "日本洋酒酒造組合の自主基準（2021年〜）：国内糖化・発酵・蒸留、木樽3年以上熟成、国内ボトリング等。",
+                "繊細な均衡、白檀・線香（ミズナラ）、梅・和柑橘、凛とした複雑性。",
+                "山崎・白州・響、余市・宮城峡・竹鶴、ベンチャー（秩父）、マルス、厚岸、富士"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "17 ブランデーの分類と産地（コニャック vs アルマニャック・その他）",
+        "summary": "シャラント式 vs 半連続式、熟成表記（VS〜XO・Hors d'Âge）、カルヴァドス・グラッパ等",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "項目",
+              "コニャック（Cognac）",
+              "アルマニャック（Armagnac）"
+            ],
+            "rows": [
+              [
+                "産地",
+                "仏南西部シャラント川流域。石灰岩質の6地区（最高峰グランド・シャンパーニュ）。",
+                "仏南西部ガスコーニュ地方（バ・アルマニャック等3地区）。砂質土壌が多い。"
+              ],
+              [
+                "主なブドウ品種",
+                "ユニ・ブラン（9割以上）、フォル・ブランシュ、コロンバール。",
+                "バコ22A、ユニ・ブラン、フォル・ブランシュ、コロンバール。"
+              ],
+              [
+                "蒸留方法",
+                "シャラント式単式蒸留器で2回蒸留（洗練された繊細な酒質）。",
+                "半連続式アルマニャック蒸留器で1回蒸留（野性的で重厚な酒質）。"
+              ],
+              [
+                "熟成樽",
+                "リムーザン／トロンセ産フレンチオーク樽。",
+                "地元ガスコーニュ産ブラックオーク樽（タンニンと色が濃い）。"
+              ],
+              [
+                "味わいの傾向",
+                "優雅でフローラル、スミレ、アプリコット、バニラ、シルクの余韻。",
+                "力強く素朴、ドライプルーン、スパイス、大地、深いコク。"
+              ],
+              [
+                "代表メゾン",
+                "ヘネシー、レミーマルタン、マーテル、クルボアジェ、カミュ、ポール・ジロー",
+                "ダルローズ、カステルフォール、ラフォンタン、ジェラス"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "コニャックの熟成年数表記（コント＝最低熟成期間）：VS（2年以上）、VSOP（4年以上）、Napoleon / XO（XOは2018年以降10年以上へ引き上げ）、Hors d'Âge（規格外の超長期熟成）。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "カルヴァドス：仏ノルマンディーでリンゴ（・洋ナシ）のシードルを蒸留・オーク樽熟成。",
+              "グラッパ：伊発祥。ワイン圧搾後のブドウの搾りかす（ポマース）を発酵・蒸留（仏ではマールと呼ぶ）。",
+              "ピスコ：ペルー・チリの芳香高いブドウ蒸留酒。原則無色透明（ピスコサワーのベース）。",
+              "オードヴィ：アルザス等で名産の洋ナシ・サクランボ（キルシュ）・フランボワーズ等を蒸留した透明フルーツブランデー。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shochu",
+    "label": "焼酎・スピリッツ",
+    "part": "第6部（第18〜19章）",
+    "categoryFilter": "焼酎",
+    "title": "焼酎・泡盛と世界の主要スピリッツの基本",
+    "intro": "焼酎は麹と酵母による並行複発酵のもろみを蒸留する日本固有の蒸留酒で、蒸留方式によって「連続式蒸留焼酎（旧甲類）」と「単式蒸留焼酎（旧乙類／本格焼酎）」に分かれます。また世界のカクテルの骨格を担うのが4大スピリッツ（ジン・ウォッカ・ラム・テキーラ）です。",
+    "tableCaption": "焼酎・泡盛・黒糖の基礎区分",
+    "tableHeaders": [
+      "区分",
+      "蒸留方式",
+      "味わい・特徴",
+      "主な飲み方"
+    ],
+    "tableRows": [
+      [
+        "連続式（甲類）",
+        "連続式蒸留（36%未満）",
+        "無色透明でクセがなくクリア・ピュア。",
+        "チューハイ・サワー・梅酒ベース"
+      ],
+      [
+        "芋焼酎（乙類）",
+        "単式蒸留（45%以下）",
+        "さつまいもの甘い香りとコク（黄金千貫・紫芋等）。",
+        "お湯割り（前割り）・ロック・ソーダ割り"
+      ],
+      [
+        "麦焼酎（乙類）",
+        "単式蒸留（45%以下）",
+        "減圧は軽快、常圧はロースト麦やナッツの香ばしさ。",
+        "水割り・ロック・ソーダ割り"
+      ],
+      [
+        "米焼酎（乙類）",
+        "単式蒸留（45%以下）",
+        "清酒に通じる優雅な吟醸香と優しい米の甘味。",
+        "ロック・冷やしてストレート"
+      ],
+      [
+        "黒糖焼酎（乙類）",
+        "単式蒸留（奄美群島特産）",
+        "さとうきび由来の黒糖と米麹。ラムに通じる甘香とキレ。",
+        "ロック・ソーダ割り"
+      ],
+      [
+        "泡盛",
+        "単式蒸留（沖縄・黒麹全麹）",
+        "タイ米100%・1回仕込み。3年以上熟成は古酒（クース）。",
+        "水割り・ロック・ストレート"
+      ]
+    ],
+    "tips": [
+      "東京八王子蒸留所の「TOKYO HACHIO GIN」や「TOKYO SPICE GIN」など、地元ボタニカルを生かしたクラフトジンも収録しています。",
+      "スピリタス（96%）など高濃度スピリッツは引火性が非常に高いため、火気の近くで絶対に開封・使用しないでください。"
+    ],
+    "details": [
+      {
+        "title": "18.1〜18.2 圧力制御（常圧 vs 減圧）と3種類の麹菌",
+        "summary": "常圧100℃・減圧40〜50℃の違いと、黒麹・白麹・黄麹のクエン酸生成力",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "常圧蒸留：大気圧下（約100℃）で蒸留。原料由来の重厚な香気、芋らしさ、焦げ香、深いコクが強く引き出される。",
+              "減圧蒸留：蒸留器内の圧力を下げ沸点を40℃〜50℃前後まで低下。熱による焦げ臭や雑味が抑えられ、クリアでフルーティー、軽快な酒質に。"
+            ]
+          },
+          {
+            "type": "table",
+            "headers": [
+              "麹の種類",
+              "主な菌種",
+              "クエン酸生成力",
+              "焼酎に与える香味の特徴"
+            ],
+            "rows": [
+              [
+                "黒麹",
+                "Aspergillus luchuensis",
+                "極めて高い",
+                "泡盛や伝統的芋焼酎の核。重厚なコク、力強いキレ、やや野性的な深み。"
+              ],
+              [
+                "白麹",
+                "黒麹菌の突然変異種",
+                "高い",
+                "現代の九州焼酎で最も普及。まろやかで上品、バランスの良い甘味と優しさ。"
+              ],
+              [
+                "黄麹",
+                "Aspergillus oryzae",
+                "低い",
+                "日本酒と同じ麹菌。温度管理は難しいが、吟醸酒のようなフルーティーで華やかな香り。"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "18.3 原料別・本格焼酎と泡盛の詳細マップ",
+        "summary": "さつまいも品種・球磨焼酎（GI）・奄美黒糖特例・泡盛古酒「仕次ぎ」・そば／栗／しそ",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "種類",
+              "主原料・品種",
+              "主産地",
+              "香味・飲み方",
+              "代表蔵元・銘柄"
+            ],
+            "rows": [
+              [
+                "芋焼酎",
+                "黄金千貫、紫芋（ムラサキマサリ）、オレンジ芋（タマアカネ）、ジョイホワイト等",
+                "鹿児島・宮崎南部",
+                "蒸かした芋の甘味、モノテルペン（柑橘・ライチ・紅茶）。前割り・お湯割り・ロック。",
+                "森伊蔵、魔王、村尾、佐藤（黒・白）、伊佐美、フラミンゴオレンジ、赤霧島"
+              ],
+              [
+                "麦焼酎",
+                "二条大麦、裸麦",
+                "大分・長崎（壱岐発祥）・宮崎",
+                "減圧＝軽快、常圧＝ロースト麦・チョコ・ナッツ。ソーダ・水割り。",
+                "いいちこ、二階堂、兼八、百年の孤独、中々、壱岐の華"
+              ],
+              [
+                "米焼酎",
+                "うるち米",
+                "熊本（球磨焼酎＝GI保護）・秋田・新潟",
+                "優雅な吟醸香と優しい米の甘味。繊細な和食に好適。",
+                "鳥飼、白岳、繊月、よろしく千萬あるべし"
+              ],
+              [
+                "黒糖焼酎",
+                "さとうきび黒糖＋米麹（奄美群島のみ製造認可の特例）",
+                "鹿児島・奄美大島等の群島",
+                "ラムに通じる華やかな甘香と焼酎のキレ。",
+                "れんと、朝日、龍宮、まんこい"
+              ],
+              [
+                "泡盛",
+                "タイ米（長粒インディカ米）100%＋黒麹全麹（1回仕込み）",
+                "沖縄県",
+                "重厚なバニラ・カラメル香。3年以上熟成は古酒（クース）、「仕次ぎ」で継承。",
+                "瑞泉、残波、菊之露、春雨、瑞穂"
+              ],
+              [
+                "そば・栗・しそ等",
+                "蕎麦、栗、紫蘇、酒粕等",
+                "長野・宮崎・高知・北海道等",
+                "各原料特有の爽やかさや香ばしさ。",
+                "雲海、ダバダ火振（栗）、鍛高譚（紫蘇）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "19.1 4大スピリッツ比較マトリクス（＋メスカルとの違い）",
+        "summary": "ジン、ウォッカ、ラム、テキーラの原料・蒸留・スタイル・代表銘柄",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "スピリッツ",
+              "主原料",
+              "蒸留・風味付けの核",
+              "代表的なスタイル・規格",
+              "代表銘柄・蒸留所"
+            ],
+            "rows": [
+              [
+                "ジン（Gin）",
+                "穀物由来ニュートラルスピリッツ",
+                "ジュニパーベリーを必ず使用し、コリアンダー・柑橘皮・スパイス等で再蒸留。",
+                "ロンドン・ドライ、オールド・トム、ジュネヴァ、クラフトジン（山椒・柚子・桜等）。",
+                "タンカレー、ビーフィーター、ゴードン、ボンベイ、ヘンドリックス、季の美、六（ROKU）"
+              ],
+              [
+                "ウォッカ（Vodka）",
+                "小麦・ライ麦・大麦・ジャガイモ・トウモロコシ等",
+                "連続式蒸留で95%〜96%以上に高純度化後、加水・白樺活性炭等で徹底濾過。",
+                "クラシック（無味無臭・クリア）、フレーバード（柑橘・バニラ・バイソングラス等）。",
+                "スミノフ、アブソルート、ベルヴェデール、グレイグース、ストリチナヤ、ズブロッカ"
+              ],
+              [
+                "ラム（Rum / Rhum）",
+                "サトウキビ（廃糖蜜＝モラセス、または生搾り汁）",
+                "単式または連続式蒸留。製法と樽熟成で劇的に変化。",
+                "インダストリアル（廃糖蜜）とアグリコール（生搾り）。ホワイト、ゴールド、ダーク。",
+                "バカルディ、ハバナクラブ、マイヤーズ、ロン・サカパ、ディプロマティコ、エル・ドラド、クレマン"
+              ],
+              [
+                "テキーラ（Tequila）",
+                "ブルーアガベ（アガベ・テキラーナ・ウェーバー）",
+                "認定地域（ハリスコ州等）で球茎（ピニャ）を蒸し搾汁・発酵・2回蒸留。100%アガベ／ミクスト。",
+                "ブランコ（未熟成）、レポサド（2か月〜1年）、アネホ（1〜3年）、エクストラ・アネホ（3年以上）。",
+                "ドン・フリオ、パトロン、サウザ、クエルボ、エラドゥーラ、フォルタレサ、オチョ"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "テキーラとメスカルの違い：メスカルはメキシコ各地のアガベ蒸留酒の総称（テキーラはその一種）。メスカルはブルーアガベ以外（エスパディン等30種超）も使用でき、地面の穴でピニャを薪で蒸し焼きにするため、アイラモルトにも似た強烈なスモーキーさと土っぽさが特徴です。"
+          }
+        ]
+      },
+      {
+        "title": "19.2 中国の蒸留酒：白酒（パイチュウ）",
+        "summary": "世界最大消費量の固体発酵・固体蒸留酒（醤香型・濃香型・清香型）",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "白酒は高粱（コウリャン＝ソルガム）などの穀物を主原料に伝統麹（大曲・小曲）で固体発酵・固体蒸留を行う世界最大消費量の蒸留酒です。度数は50%〜55%超に達するものが多く、代表香型は次の3つです。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "醤油香型（醤香型）：醤油・熟成味噌・炒り胡麻のような強烈で複雑な芳香と長い余韻（代表：貴州茅台酒＝マオタイ）。",
+              "濃香型：パイナップルや熟したリンゴ、甘いエステル香が爆発的に広がる華やかなスタイル（代表：五糧液、瀘州老窖）。",
+              "清香型：すっきり雑味がなくクリアでキレのある穀物の甘味（代表：汾酒＝フンチュウ）。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mixology",
+    "label": "混成酒・総覧",
+    "part": "第7部（第20〜22章）",
+    "categoryFilter": "スピリッツ",
+    "title": "全酒類マスター比較と混成酒・カクテルの基本",
+    "intro": "醸造酒・蒸留酒・混成酒の全カテゴリーを1枚の表で横断比較できます。リキュール（酒税法上エキス分2%以上）や酒精強化ワイン、カクテルの黄金比、フードペアリング3原則まで、応用・詳細から順に開いて確認できます。",
+    "tableCaption": "22.1 全酒類マスター比較表",
+    "tableHeaders": [
+      "カテゴリー",
+      "主な酒類",
+      "原料",
+      "発酵形式",
+      "蒸留",
+      "代表的な度数"
+    ],
+    "tableRows": [
+      [
+        "醸造酒",
+        "ワイン",
+        "ブドウ",
+        "単発酵",
+        "なし",
+        "11%〜15%"
+      ],
+      [
+        "醸造酒",
+        "日本酒（清酒）",
+        "米・米麹・水",
+        "並行複発酵",
+        "なし",
+        "14%〜18%"
+      ],
+      [
+        "醸造酒",
+        "ビール",
+        "麦芽・ホップ・水",
+        "単行複発酵（自然発酵あり）",
+        "なし",
+        "4%〜10%"
+      ],
+      [
+        "醸造酒",
+        "シードル／ミード／黄酒",
+        "リンゴ／蜂蜜／もち米",
+        "単発酵／並行複発酵",
+        "なし",
+        "3%〜16%"
+      ],
+      [
+        "蒸留酒",
+        "ウイスキー",
+        "大麦・トウモロコシ・ライ麦",
+        "単行複発酵",
+        "単式／連続式",
+        "40%〜60%超"
+      ],
+      [
+        "蒸留酒",
+        "ブランデー",
+        "ブドウ（リンゴ等）",
+        "単発酵",
+        "単式／半連続式",
+        "38%〜45%"
+      ],
+      [
+        "蒸留酒",
+        "本格焼酎／泡盛",
+        "芋・麦・米・黒糖／タイ米",
+        "並行複発酵",
+        "単式（常圧／減圧）",
+        "20%〜44%"
+      ],
+      [
+        "蒸留酒",
+        "ジン／ウォッカ／ラム／テキーラ",
+        "穀物／糖蜜等／ブルーアガベ",
+        "単行複発酵／単発酵",
+        "連続式／単式",
+        "37.5%〜55%"
+      ],
+      [
+        "混成酒",
+        "リキュール／酒精強化ワイン",
+        "蒸留酒・ワイン＋糖・草根・果実",
+        "ベースに応じる",
+        "再蒸留あり",
+        "12%〜55%"
+      ]
+    ],
+    "tips": [
+      "日本の伝統混成酒である梅酒（青梅と氷砂糖を浸漬）や本みりん（もち米・米麹・焼酎を糖化熟成、江戸時代は高級甘口酒）も立派な混成酒文化です。",
+      "ニガヨモギやアニス、フェンネルを浸漬・蒸留したアブサンは、現代では法的に安全性が担保されて復権しています。"
+    ],
+    "details": [
+      {
+        "title": "20.1 リキュール4大系統",
+        "summary": "薬草・香草系、果実系、ナッツ・種子・豆系、クリーム・乳製品系（酒税法上エキス分2%以上）",
+        "blocks": [
+          {
+            "type": "table",
+            "headers": [
+              "系統",
+              "製法の特徴",
+              "代表銘柄・特徴",
+              "主な用途"
+            ],
+            "rows": [
+              [
+                "薬草・香草系",
+                "ハーブ・根・樹皮・スパイスを浸漬・再蒸留。",
+                "シャルトリューズ、イエーガーマイスター、カンパリ、アペロール、スーズ、サンジェルマン",
+                "食前・食後酒、ネグローニやスプリッツ"
+              ],
+              [
+                "果実系",
+                "果実や果皮を浸漬・蒸留し甘味・酸味を調整。",
+                "コアントロー／グラン・マルニエ、クレーム・ド・カシス、ディタ、マリブ、アマレット（種子系）",
+                "カシスソーダ、マルガリータ、サイドカー"
+              ],
+              [
+                "ナッツ・種子・豆系",
+                "焙煎コーヒー豆・カカオ・アーモンド・ヘーゼルナッツ等を抽出。",
+                "カルーア、フランジェリコ、ゴディバ、ディサローノ・アマレット",
+                "デザートカクテル、エスプレッソ・マティーニ、製菓"
+              ],
+              [
+                "クリーム・乳製品系",
+                "蒸留酒と生クリーム・糖類を乳化。",
+                "ベイリーズ（アイリッシュウイスキー×生クリーム）、アドヴォカート（卵黄ベース）",
+                "オン・ザ・ロック、食後デザート代わり"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "20.2 酒精強化ワイン・フレーバードワイン",
+        "summary": "シェリー（ソレラ・フロール）、ポート、マデイラ、ベルモット",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "発酵中にブランデーを添加すると酵母が止まり甘口に、発酵終了後に添加すると辛口になります。この添加のタイミングがスタイルを決定づけます。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "酒名",
+              "産地・使用ブドウ",
+              "添加タイミング・独自製法",
+              "代表スタイルと香味"
+            ],
+            "rows": [
+              [
+                "シェリー（Sherry）",
+                "西南部ヘレス（パロミノ、PX）",
+                "発酵後に添加。ソレラ・システムとフロール（白産膜酵母）の有無が鍵。",
+                "フィノ／マンサニージャ（極辛口・塩味）、アモンティリャード、オロロソ（酸化熟成）、PX（極甘口）。"
+              ],
+              [
+                "ポート（Port）",
+                "ポルトガル北部ドウロ渓谷（トウリガ・ナショナル等）",
+                "発酵途中に添加し天然の甘味を閉じ込める。",
+                "ルビー（果実味豊か）、ヴィンテージ（瓶内長期熟成）、トウニー（木樽長期酸化熟成）。"
+              ],
+              [
+                "マデイラ（Madeira）",
+                "ポルトガル領マデイラ島",
+                "意図的な加熱熟成（エストゥファジェン／カンテイロ）と酸化で開栓後も半永久的に劣化しにくい。",
+                "セルシアル（辛口）〜ヴェルデーリョ〜ブアル〜マルムジー（極甘口）。"
+              ],
+              [
+                "ベルモット（Vermouth）",
+                "伊トリノ・仏など",
+                "白ワインにニガヨモギなど多数のハーブ・スパイスを浸漬したフレーバードワイン。",
+                "ドライ（マティーニ必須）、スイート（マンハッタン、ネグローニ）。"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "21 カクテルの4技法・黄金比・フードペアリング3大原則",
+        "summary": "ビルド／ステア／シェーク／ブレンド、サワー構造（2:1:1・3:1:1）、同調・補完・洗浄",
+        "blocks": [
+          {
+            "type": "ol",
+            "items": [
+              "ビルド（Build）：グラスに直接氷と材料を注ぎ軽く混ぜる。炭酸系ロングドリンク（ジントニック、ハイボール、モスコミュール等）。",
+              "ステア（Stir）：ミキシンググラスで静かにかき混ぜる。透明感・艶・滑らかさを保ちたい透明な酒同士（マティーニ、マンハッタン、ネグローニ等）。",
+              "シェーク（Shake）：シェーカーで激しく振り急速冷却・希釈・乳化。果汁・卵白・クリームなど混ざりにくい材料向け（マルガリータ、サイドカー、ギムレット等）。",
+              "ブレンド（Blend）：クラッシュアイスやフルーツとミキサーで撹拌（フローズン・ダイキリ等）。"
+            ]
+          },
+          {
+            "type": "p",
+            "text": "クラシックカクテルの多くは「スピリッツ（強）＋柑橘（酸）＋リキュール／シロップ（甘）」の黄金比（例：2:1:1や3:1:1）で構成されています。"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "ジン×レモン×砂糖＝ジン・フィズ／ジン・サワー（ライムならギムレット）",
+              "ラム×ライム×砂糖＝ダイキリ ／ ウイスキー×レモン×砂糖＝ウイスキー・サワー",
+              "テキーラ×ライム×コアントロー＝マルガリータ ／ ブランデー×レモン×コアントロー＝サイドカー",
+              "ウォッカ×ジンジャービア×ライム＝モスコミュール"
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "フードペアリング3大原則：①同調（マリアージュ）：似た香味を合わせる（燻製肉×アイラモルト、レモン生牡蠣×シャブリ）。②補完（コントラスト）：正反対で引き立て合う（ブルーチーズ×極甘口ソーテルヌ／ポート）。③洗浄（ウォッシュ）：酸・タンニン・炭酸で脂をリセット（ステーキ×カベルネ、揚げ物×ハイボール）。"
+          }
+        ]
+      },
+      {
+        "title": "22.2 主要用語クイック・リファレンス",
+        "summary": "テロワール、MLF、心白、エンジェルズ・シェア、還流、フロール、チャコール・メローイング",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "テロワール：土壌・地形・気候・地域の栽培醸造文化が融合した土地固有の個性。",
+              "マロラクティック発酵（MLF）：鋭いリンゴ酸を乳酸菌の働きでまろやかな乳酸に変える反応。",
+              "心白（しんぱく）：酒造好適米の中心部にあるデンプンが粗く並んだ白い不透明部分。麹菌が食い込みやすい。",
+              "エンジェルズ・シェア（天使の分け前）：樽熟成中に水分とアルコールが蒸発して目減りする現象。",
+              "還流（リフラックス）：単式蒸留器内で気化した重い成分が冷却されて再び釜へ戻る現象。多いほど軽快。",
+              "フロール：シェリーのフィノやマンサニージャ熟成時に液面を覆う白い産膜酵母。酸化を防ぎ塩味と香りを生む。",
+              "チャコール・メローイング：テネシーウイスキー特有の、サトウカエデ木炭層で原酒を濾過する工程。"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "22.3 理解度チェック（全6問・解答付き）",
+        "summary": "クリックして1問ずつ解答・解説を開けます",
+        "blocks": [
+          {
+            "type": "quiz",
+            "items": [
+              {
+                "q": "Q1. 日本酒が醸造酒の中で世界最高水準の18%〜20%近いアルコール度数に到達できる発酵上の理由を説明せよ。",
+                "a": "並行複発酵を採用しているため。糖化と発酵が同一のもろみ内で同時に進行することで、酵母が高濃度糖分による浸透圧ストレスを受けずに長く活動できるから。"
+              },
+              {
+                "q": "Q2. ボルドー左岸（メドック）と右岸（ポムロール／サン・テミリオン）で主要な黒ブドウ品種が異なる理由を「土壌」の観点から述べよ。",
+                "a": "左岸は水はけ・蓄熱性に優れた砂利質土壌で晩熟なカベルネ・ソーヴィニヨンが熟しやすい。右岸は冷たく保水性の高い粘土・石灰岩質土壌で早熟なメルローが適している。"
+              },
+              {
+                "q": "Q3. スコッチウイスキーのポットスチルで「背が高く首が細く、ラインアームが上向き」の場合、酒質はどのような傾向になるか。",
+                "a": "蒸留中の還流（リフラックス）が増えるため、重い香味成分が釜に戻りやすく、軽快・クリーンで華やかな酒質になる。"
+              },
+              {
+                "q": "Q4. 本格焼酎・泡盛において日本酒の黄麹ではなく「黒麹・白麹」が多く使われる最大の科学的理由は何か。",
+                "a": "温暖な九州・沖縄の気候下で、黒麹・白麹が多量に生成するクエン酸がもろみのpHを下げ、雑菌の繁殖（腐敗）を防ぐから。"
+              },
+              {
+                "q": "Q5. シェリーの熟成で用いられる「ソレラ・システム」とは何か、簡潔に説明せよ。",
+                "a": "複数段に積み上げた熟成樽から最下段（最も古い樽）の酒を一部抜き取り、減った分を1つ上段のやや若い樽から補充（継ぎ足し）する循環熟成法。年ごとのブレを抑え一貫した品質を維持できる。"
+              },
+              {
+                "q": "Q6. フルーツジュースや生クリームを使うショートカクテルで「ステア」ではなく「シェーク」を選ぶ理由を述べよ。",
+                "a": "比重や粘度の異なる混ざりにくい材料（果汁・クリーム等）に強い衝撃を与えて乳化・均一に混合し、同時に急速冷却と適度な空気含有（口当たりの滑らかさ）を実現するため。"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
+
+    // Persistent client-side state (wrapped in try/catch for sandbox safety)
+    let state = {
+      tab: "home",
+      viewMode: "card",
+      favs: {},
+      memos: {},
+      refPrices: {},
+      filters: { search: "", category: "", region: "", status: "all", sort: "id_asc", priceActive: false, priceMin: 0, priceMax: 5000, targetPrice: null },
+      makerFilters: { search: "", region: "" },
+      mapRegion: "all",
+      mapCategory: "",
+      knowledgeTab: "sake",
+    };
+
+    try {
+      const saved = localStorage.getItem("sake_db_state_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.favs) state.favs = parsed.favs;
+        if (parsed.memos) state.memos = parsed.memos;
+        if (parsed.refPrices) state.refPrices = parsed.refPrices;
+      }
+    } catch (e) {}
+
+    function saveLocal() {
+      try {
+        localStorage.setItem("sake_db_state_v1", JSON.stringify({ favs: state.favs, memos: state.memos, refPrices: state.refPrices }));
+      } catch (e) {}
+    }
+
+    function getEffectiveRefPrice(p) {
+      const override = state.refPrices[p.id];
+      if (override && override.price !== undefined) {
+        return { price: override.price, note: override.note || "" };
+      }
+      return { price: p.reference_price ?? null, note: p.reference_price_note || "" };
+    }
+
+    function formatYen(n) {
+      if (n === null || n === undefined || n === "" || !Number.isFinite(Number(n))) return "";
+      return "¥" + Math.round(Number(n)).toLocaleString("ja-JP");
+    }
+
+    function getPriceBounds() {
+      const vals = PRODUCTS.map(p => getEffectiveRefPrice(p).price).filter(v => v !== null && Number.isFinite(v));
+      if (!vals.length) return { min: 0, max: 5000 };
+      const maxVal = Math.ceil(Math.max(...vals, 5000) / 500) * 500;
+      return { min: 0, max: maxVal };
+    }
+
+    function updatePriceSliderUI() {
+      const bounds = getPriceBounds();
+      const minEl = document.getElementById("priceMinSlider");
+      const maxEl = document.getElementById("priceMaxSlider");
+      const fillEl = document.getElementById("priceRangeFill");
+      const labelEl = document.getElementById("priceRangeLabel");
+      const countEl = document.getElementById("pricePricedCountLabel");
+      const activeEl = document.getElementById("priceFilterActive");
+      const targetEl = document.getElementById("targetPriceInput");
+      if (!minEl || !maxEl) return;
+
+      minEl.min = bounds.min; minEl.max = bounds.max;
+      maxEl.min = bounds.min; maxEl.max = bounds.max;
+      if (state.filters.priceMax > bounds.max || state.filters.priceMax === 0) state.filters.priceMax = bounds.max;
+      state.filters.priceMin = Math.max(bounds.min, Math.min(state.filters.priceMin, state.filters.priceMax));
+
+      minEl.value = state.filters.priceMin;
+      maxEl.value = state.filters.priceMax;
+      if (activeEl) activeEl.checked = !!state.filters.priceActive;
+      if (targetEl && document.activeElement !== targetEl) {
+        targetEl.value = state.filters.targetPrice !== null ? state.filters.targetPrice : "";
+      }
+
+      const span = Math.max(1, bounds.max - bounds.min);
+      const leftPct = ((state.filters.priceMin - bounds.min) / span) * 100;
+      const rightPct = ((state.filters.priceMax - bounds.min) / span) * 100;
+      if (fillEl) {
+        fillEl.style.left = leftPct + "%";
+        fillEl.style.width = Math.max(0, rightPct - leftPct) + "%";
+      }
+      if (labelEl) {
+        labelEl.textContent = `${formatYen(state.filters.priceMin)} 〜 ${formatYen(state.filters.priceMax)}`;
+      }
+      const bMinEl = document.getElementById("priceSliderMinBound");
+      const bMaxEl = document.getElementById("priceSliderMaxBound");
+      if (bMinEl) bMinEl.textContent = formatYen(bounds.min);
+      if (bMaxEl) bMaxEl.textContent = formatYen(bounds.max);
+      if (countEl) {
+        const priced = PRODUCTS.filter(p => getEffectiveRefPrice(p).price !== null).length;
+        countEl.textContent = `価格登録済：${priced} / ${PRODUCTS.length}件`;
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function makerById(id) {
+      return MAKERS.find(m => m.maker_id === id);
+    }
+
+    function getMakerExternalUrl(m) {
+      if (m.official_url) return m.official_url;
+      return "https://www.google.com/search?q=" + encodeURIComponent(m.name + " 公式");
+    }
+
+    // Populate filter dropdowns
+    function initDropdowns() {
+      const cats = [...new Set(PRODUCTS.map(p => p.category))].sort((a, b) => a.localeCompare(b, "ja"));
+      const regions = [...new Set(MAKERS.map(m => m.region))];
+      ["prodCategory", "mapCategoryFilter"].forEach(id => {
+        const el = document.getElementById(id);
+        cats.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c; opt.textContent = c;
+          el.appendChild(opt);
+        });
+      });
+      ["prodRegion", "makerRegion"].forEach(id => {
+        const el = document.getElementById(id);
+        regions.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r; opt.textContent = r;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    // Tab Switching
+    let mapInstance = null;
+    let mapMarkers = {};
+    let mapMarkerGroup = null;
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("text-[#646E78]", !active);
+      });
+      ["home", "products", "makers", "map", "knowledge"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== tab);
+      });
+      if (tab === "home") renderHome();
+      if (tab === "products") renderProducts();
+      if (tab === "makers") renderMakers();
+      if (tab === "map") {
+        renderMapSection();
+        setTimeout(() => {
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 120);
+      }
+      if (tab === "knowledge") renderKnowledge();
+      lucide.createIcons();
+    }
+
+    // HOME
+    function renderHome() {
+      const reviewCnt = PRODUCTS.filter(p => p.needs_review).length;
+      const missingVolCnt = PRODUCTS.filter(p => p.missing_volume).length;
+      const rLbl = document.getElementById("homeReviewBtnLabel");
+      if (rLbl) rLbl.textContent = `要確認の${reviewCnt}件をチェック`;
+      const mvLbl = document.getElementById("homeMissingVolBtnLabel");
+      if (mvLbl) mvLbl.textContent = `容量未入力の${missingVolCnt}件を見る`;
+      const favCnt = Object.values(state.favs).filter(Boolean).length;
+      const catCounts = {};
+      PRODUCTS.forEach(p => catCounts[p.category] = (catCounts[p.category] || 0) + 1);
+
+      const kpis = [
+        { label: "収録銘柄", value: PRODUCTS.length, unit: "件", icon: "wine" },
+        { label: "酒蔵・メーカー", value: MAKERS.length, unit: "社", icon: "building-2" },
+        { label: "カテゴリ", value: Object.keys(catCounts).length, unit: "種", icon: "layers" },
+        { label: "要確認データ", value: reviewCnt, unit: "件", icon: "alert-circle", amber: true },
+        { label: "お気に入り", value: favCnt, unit: "件", icon: "star" },
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl border border-[#E4DDD0] p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-[#646E78]">${k.label}</div>
+            <div class="text-2xl font-bold mt-1 ${k.amber ? 'text-amber-700' : 'text-[#1E242B]'}">${k.value}<span class="text-xs font-normal ml-1 text-[#646E78]">${k.unit}</span></div>
+          </div>
+          <div class="w-9 h-9 rounded-xl ${k.amber ? 'bg-amber-50 text-amber-700' : 'bg-[#F6F3EC] text-[#9A722E]'} flex items-center justify-center">
+            <i data-lucide="${k.icon}" class="w-4 h-4"></i>
+          </div>
+        </div>
+      `).join("");
+
+      const catEntries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      document.getElementById("homeCategoryGrid").innerHTML = catEntries.map(([cat, cnt]) => `
+        <button data-home-cat="${escapeHtml(cat)}" class="bg-white rounded-xl border border-[#E4DDD0] p-3.5 text-left hover:border-[#9A722E] hover:shadow-sm transition group">
+          <div class="text-sm font-semibold group-hover:text-[#9A722E] transition">${escapeHtml(cat)}</div>
+          <div class="text-xs text-[#646E78] mt-1">${cnt} 銘柄</div>
+        </button>
+      `).join("");
+
+      const areas = [
+        { id: "関東・多摩", label: "多摩・八王子", sub: "高尾ビール・嘉泉・澤乃井 等" },
+        { id: "長野・中部", label: "長野・山梨・中部", sub: "真澄・水尾・七賢・亀の海 等" },
+        { id: "九州", label: "九州", sub: "霧島・いいちこ・御幣・鳥飼 等" },
+        { id: "沖縄", label: "沖縄", sub: "瑞泉・海乃邦・くら・オリオン 等" },
+      ];
+      document.getElementById("homeAreaButtons").innerHTML = areas.map(a => `
+        <button data-home-area="${a.id}" class="p-3 rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] hover:border-[#9A722E] text-left transition">
+          <div class="text-sm font-semibold text-[#1E242B]">${a.label}</div>
+          <div class="text-[11px] text-[#646E78] mt-0.5 line-clamp-2">${a.sub}</div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-home-cat]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.filters = { search: "", category: b.dataset.homeCat, region: "", status: "all", sort: "id_asc", priceActive: false, priceMin: 0, priceMax: getPriceBounds().max, targetPrice: null };
+          syncProductFilterInputs();
+          switchTab("products");
+        });
+      });
+      document.querySelectorAll("[data-home-area]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.mapRegion = b.dataset.homeArea;
+          switchTab("map");
+        });
+      });
+    }
+
+    // PRODUCTS
+    function getFilteredProducts() {
+      const f = state.filters;
+      const q = f.search.trim().toLowerCase();
+      let list = PRODUCTS.filter(p => {
+        if (f.category && p.category !== f.category) return false;
+        if (f.region && p.region !== f.region) return false;
+        if (f.status === "review" && !p.needs_review) return false;
+        if (f.status === "missing_vol" && !p.missing_volume) return false;
+        if (f.status === "fav" && !state.favs[p.id]) return false;
+        if (f.status === "memo" && !state.memos[p.id]) return false;
+        if (f.status === "has_photo" && !p.image_url) return false;
+        if (f.status === "has_price" && getEffectiveRefPrice(p).price === null) return false;
+        if (f.priceActive) {
+          const rp = getEffectiveRefPrice(p).price;
+          if (rp === null || rp < f.priceMin || rp > f.priceMax) return false;
+        }
+        if (q) {
+          const hay = [p.id, p.name, p.category, p.type, p.maker, p.origin || "", p.ingredients, p.taste, p.notes, state.memos[p.id] || ""].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (f.sort === "name_asc") list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+      else if (f.sort === "abv_desc") list.sort((a, b) => (b.abv ?? -1) - (a.abv ?? -1));
+      else if (f.sort === "abv_asc") list.sort((a, b) => (a.abv ?? 999) - (b.abv ?? 999));
+      else if (f.sort === "vol_desc") list.sort((a, b) => (b.volume_ml ?? -1) - (a.volume_ml ?? -1));
+      else if (f.sort === "price_asc") list.sort((a, b) => (getEffectiveRefPrice(a).price ?? 99999999) - (getEffectiveRefPrice(b).price ?? 99999999));
+      else if (f.sort === "price_desc") list.sort((a, b) => (getEffectiveRefPrice(b).price ?? -1) - (getEffectiveRefPrice(a).price ?? -1));
+      else list.sort((a, b) => a.id.localeCompare(b.id));
+      return list;
+    }
+
+    function syncProductFilterInputs() {
+      document.getElementById("prodSearch").value = state.filters.search;
+      document.getElementById("prodCategory").value = state.filters.category;
+      document.getElementById("prodRegion").value = state.filters.region;
+      document.getElementById("prodStatus").value = state.filters.status;
+      document.getElementById("prodSort").value = state.filters.sort;
+      updatePriceSliderUI();
+    }
+
+    function renderProducts() {
+      const list = getFilteredProducts();
+      document.getElementById("productCountLabel").textContent = list.length;
+      const isCard = state.viewMode === "card";
+      document.getElementById("productsCardGrid").classList.toggle("hidden", !isCard);
+      document.getElementById("productsTableWrap").classList.toggle("hidden", isCard);
+      document.getElementById("viewModeCard").className = isCard ? "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-[#1E242B]" : "px-2.5 py-1 rounded-md text-xs font-medium text-[#646E78]";
+      document.getElementById("viewModeTable").className = !isCard ? "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-[#1E242B]" : "px-2.5 py-1 rounded-md text-xs font-medium text-[#646E78]";
+
+      if (isCard) {
+        document.getElementById("productsCardGrid").innerHTML = list.length ? list.map(p => {
+          const cClass = CAT_COLORS[p.category] || "bg-slate-50 text-slate-700 border-slate-200";
+          const isFav = !!state.favs[p.id];
+          const hasMemo = !!(state.memos[p.id] && state.memos[p.id].trim());
+          const refP = getEffectiveRefPrice(p);
+          return `
+            <article class="bg-white rounded-2xl border border-[#E4DDD0] p-4 flex flex-col justify-between hover:border-[#9A722E] hover:shadow-sm transition">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-mono text-[#646E78]">${p.id}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${cClass}">${escapeHtml(p.category)}</span>
+                    ${p.needs_review ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">要確認</span>' : ''}
+                  </div>
+                  <button data-fav-id="${p.id}" class="p-1 rounded-md hover:bg-[#F6F3EC] transition" title="お気に入り">
+                    <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-slate-300'}"></i>
+                  </button>
+                </div>
+                <div class="flex items-start gap-3">
+                  ${p.image_url ? `
+                    <div class="w-16 h-20 rounded-xl bg-[#FAF8F4] border border-[#EFEAE0] overflow-hidden shrink-0 flex items-center justify-center">
+                      <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain p-1" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+                      <div class="hidden w-full h-full flex items-center justify-center text-[#C4B8A3]"><i data-lucide="wine" class="w-5 h-5"></i></div>
+                    </div>
+                  ` : `
+                    <div class="w-16 h-20 rounded-xl bg-[#FAF8F4] border border-dashed border-[#E4DDD0] shrink-0 flex flex-col items-center justify-center text-[#C4B8A3]">
+                      <i data-lucide="wine" class="w-5 h-5"></i>
+                      <span class="text-[9px] mt-0.5 text-[#A39885]">No Img</span>
+                    </div>
+                  `}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-bold text-base leading-snug text-[#1E242B]">${escapeHtml(p.name)}</h3>
+                    <div class="text-xs text-[#646E78] mt-0.5">${escapeHtml(p.type)} ／ ${escapeHtml(p.maker)}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#1E242B] bg-[#FAF8F4] rounded-lg px-3 py-2">
+                  <span>容量：<strong>${p.volume_ml ? p.volume_ml + 'ml' : '未入力'}</strong></span>
+                  <span>度数：<strong>${p.abv !== null ? p.abv + '%' : '要確認'}</strong></span>
+                  ${refP.price !== null ? `<span>参考：<strong class="text-[#9A722E]">${formatYen(refP.price)}</strong></span>` : ''}
+                  ${p.distillation_class ? `<span>区分：<strong>${escapeHtml(p.distillation_class)}</strong></span>` : ''}
+                </div>
+                <div class="text-xs text-[#646E78] line-clamp-2">味：${escapeHtml(p.taste)}</div>
+              </div>
+              <div class="pt-3 mt-3 border-t border-[#EFEAE0] flex items-center justify-between">
+                <span class="text-[11px] text-[#646E78] truncate">${hasMemo ? '📝 メモあり' : escapeHtml(p.region)}</span>
+                <button data-open-prod="${p.id}" class="text-xs font-semibold text-[#9A722E] hover:underline shrink-0">詳細・メモ →</button>
+              </div>
+            </article>
+          `;
+        }).join("") : `<div class="col-span-full bg-white rounded-2xl border border-[#E4DDD0] p-10 text-center text-sm text-[#646E78]">条件に合う銘柄が見つかりませんでした。</div>`;
+      } else {
+        document.getElementById("productsTableBody").innerHTML = list.map(p => {
+          const isFav = !!state.favs[p.id];
+          const refP = getEffectiveRefPrice(p);
+          return `
+            <tr class="hover:bg-[#FAF8F4] transition">
+              <td class="py-2.5 px-3">
+                <button data-fav-id="${p.id}" class="p-1"><i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-slate-300'}"></i></button>
+              </td>
+              <td class="py-2.5 px-3 font-mono text-xs text-[#646E78]">${p.id}</td>
+              <td class="py-2.5 px-3 font-semibold">
+                <button data-open-prod="${p.id}" class="text-left hover:text-[#9A722E] hover:underline">${escapeHtml(p.name)}</button>
+              </td>
+              <td class="py-2.5 px-3 text-xs">${escapeHtml(p.category)}<div class="text-[#646E78]">${escapeHtml(p.type)}</div></td>
+              <td class="py-2.5 px-3 text-xs">${p.volume_ml ? p.volume_ml + 'ml' : '<span class="text-amber-700">未入力</span>'}</td>
+              <td class="py-2.5 px-3 text-xs">${p.abv !== null ? p.abv + '%' : '<span class="text-amber-700">要確認</span>'}</td>
+              <td class="py-2.5 px-3 text-xs whitespace-nowrap">${refP.price !== null ? `<span class="font-semibold text-[#9A722E]">${formatYen(refP.price)}</span>` : '<span class="text-slate-300">—</span>'}</td>
+              <td class="py-2.5 px-3 text-xs">
+                <button data-open-maker="${p.maker_id}" class="hover:text-[#9A722E] hover:underline text-left">${escapeHtml(p.maker)}</button>
+              </td>
+              <td class="py-2.5 px-3 text-xs">
+                ${p.needs_review ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">要確認</span>' : '<span class="text-emerald-700">済</span>'}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.querySelectorAll("[data-fav-id]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.favId;
+          state.favs[id] = !state.favs[id];
+          saveLocal();
+          renderProducts();
+          showToast(state.favs[id] ? "お気に入りに追加しました" : "お気に入りを解除しました");
+        });
+      });
+      document.querySelectorAll("[data-open-prod]").forEach(btn => {
+        btn.addEventListener("click", () => openProductModal(btn.dataset.openProd));
+      });
+      document.querySelectorAll("[data-open-maker]").forEach(btn => {
+        btn.addEventListener("click", () => openMakerModal(btn.dataset.openMaker));
+      });
+      updatePriceSliderUI();
+      renderNearPriceCandidates(list);
+      lucide.createIcons();
+    }
+
+    function renderNearPriceCandidates(exactList) {
+      const sec = document.getElementById("nearPriceSection");
+      const grid = document.getElementById("nearPriceGrid");
+      const sub = document.getElementById("nearPriceSubtext");
+      if (!sec || !grid || !sub) return;
+
+      const f = state.filters;
+      const shouldShow = f.priceActive || f.targetPrice !== null;
+      if (!shouldShow) {
+        sec.classList.add("hidden");
+        return;
+      }
+
+      const target = f.targetPrice !== null ? f.targetPrice : Math.round((f.priceMin + f.priceMax) / 2);
+      const exactIds = new Set(exactList.map(p => p.id));
+
+      const candidates = PRODUCTS
+        .map(p => ({ p, price: getEffectiveRefPrice(p).price }))
+        .filter(({ p, price }) => {
+          if (price === null) return false;
+          if (f.category && p.category !== f.category) return false;
+          if (f.region && p.region !== f.region) return false;
+          if (exactIds.has(p.id)) return false;
+          return true;
+        })
+        .map(({ p, price }) => ({ p, price, diff: price - target, absDiff: Math.abs(price - target) }))
+        .sort((a, b) => a.absDiff - b.absDiff)
+        .slice(0, 6);
+
+      if (!candidates.length) {
+        sec.classList.add("hidden");
+        return;
+      }
+
+      sub.textContent = f.targetPrice !== null
+        ? `目安 ${formatYen(target)} に価格が近い銘柄（現在の絞り込み結果以外から最大6件）`
+        : `選択範囲（${formatYen(f.priceMin)} 〜 ${formatYen(f.priceMax)}・中心 ${formatYen(target)}）の外で価格が近い銘柄`;
+
+      grid.innerHTML = candidates.map(({ p, price, diff }) => {
+        const diffLabel = diff === 0 ? "ぴったり" : (diff > 0 ? `+${formatYen(diff)}` : `−${formatYen(Math.abs(diff))}`);
+        const diffCls = diff === 0 ? "bg-emerald-100 text-emerald-800" : (Math.abs(diff) <= 500 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700");
+        return `
+          <button type="button" data-near-prod="${p.id}" class="text-left bg-white rounded-xl border border-[#E6D5B4] p-3 hover:border-[#9A722E] hover:shadow-sm transition flex items-center gap-3">
+            ${p.image_url ? `
+              <div class="w-11 h-14 rounded-lg bg-[#FAF8F4] border border-[#EFEAE0] overflow-hidden shrink-0 flex items-center justify-center">
+                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none';" />
+              </div>
+            ` : `
+              <div class="w-11 h-14 rounded-lg bg-[#FAF8F4] border border-dashed border-[#E4DDD0] shrink-0 flex items-center justify-center text-[#C4B8A3] text-[10px]">酒</div>
+            `}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#1E242B] truncate">${escapeHtml(p.name)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${diffCls}">${diffLabel}</span>
+              </div>
+              <div class="text-[11px] text-[#646E78] truncate mt-0.5">${escapeHtml(p.type)} ／ ${p.volume_ml ? p.volume_ml + 'ml' : '容量未入力'}</div>
+              <div class="text-sm font-bold text-[#9A722E] mt-1">${formatYen(price)}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      sec.classList.remove("hidden");
+      grid.querySelectorAll("[data-near-prod]").forEach(btn => {
+        btn.addEventListener("click", () => openProductModal(btn.dataset.nearProd));
+      });
+    }
+
+    // MAKERS
+    function renderMakers() {
+      const q = state.makerFilters.search.trim().toLowerCase();
+      const reg = state.makerFilters.region;
+      const list = MAKERS.filter(m => {
+        if (reg && m.region !== reg) return false;
+        if (q) {
+          const hay = [m.name, m.prefecture, m.city, m.description, m.sample_products.join(" ")].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById("makerCountLabel").textContent = list.length;
+      document.getElementById("makersGrid").innerHTML = list.map(m => {
+        const extUrl = getMakerExternalUrl(m);
+        return `
+          <article class="bg-white rounded-2xl border border-[#E4DDD0] p-4 flex flex-col justify-between hover:border-[#9A722E] transition">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F6F3EC] text-[#7A581F]">${escapeHtml(m.region)}</span>
+                  <h3 class="font-bold text-base mt-1.5">${escapeHtml(m.name)}</h3>
+                  <div class="text-xs text-[#646E78]">${escapeHtml(m.prefecture)} ${escapeHtml(m.city !== '未設定' ? m.city : '')}</div>
+                </div>
+                <span class="text-xs font-semibold px-2 py-1 rounded-lg bg-[#FAF8F4] border border-[#E4DDD0] shrink-0">${m.product_count}銘柄</span>
+              </div>
+              <p class="text-xs text-[#646E78] leading-relaxed line-clamp-2">${escapeHtml(m.description)}</p>
+              <div class="flex flex-wrap gap-1">
+                ${m.sample_products.map(s => `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(s)}</span>`).join("")}
+              </div>
+            </div>
+            <div class="pt-3 mt-3 border-t border-[#EFEAE0] flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-3">
+                <button data-open-maker="${m.maker_id}" class="font-semibold text-[#9A722E] hover:underline">銘柄一覧</button>
+                ${m.lat !== null ? `<button data-map-maker="${m.maker_id}" class="text-[#646E78] hover:text-[#1E242B] inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>地図</button>` : ''}
+              </div>
+              <a href="${extUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#1E242B] hover:text-[#9A722E] font-medium">
+                ${m.verified_url ? '公式HP' : 'Web検索'} <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-open-maker]").forEach(btn => {
+        btn.addEventListener("click", () => openMakerModal(btn.dataset.openMaker));
+      });
+      document.querySelectorAll("[data-map-maker]").forEach(btn => {
+        btn.addEventListener("click", () => focusMakerOnMap(btn.dataset.mapMaker));
+      });
+      lucide.createIcons();
+    }
+
+    // MAP
+    function ensureMap() {
+      if (mapInstance) return true;
+      const mapEl = document.getElementById("sakeMap");
+      if (!mapEl) return false;
+      if (typeof L === "undefined") {
+        mapEl.innerHTML = `<div class="h-full flex items-center justify-center p-6 text-center text-sm text-[#646E78] bg-[#FAF8F4] rounded-xl">地図ライブラリ（Leaflet）を読み込めませんでした。ネットワーク接続を確認してページを再読み込みしてください。</div>`;
+        return false;
+      }
+      mapEl.innerHTML = "";
+      mapInstance = L.map("sakeMap").setView([35.8, 136.0], 5);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18,
+        attribution: "Tiles &copy; Esri"
+      }).addTo(mapInstance);
+      mapMarkerGroup = L.layerGroup().addTo(mapInstance);
+      return true;
+    }
+
+    function handleMakersJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "[]"));
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            showToast("makers.json の形式が正しくありません（配列JSONが必要です）");
+            return;
+          }
+          INITIAL_MAKERS = parsed;
+          try {
+            localStorage.setItem("sake_db_makers_v1", JSON.stringify(parsed));
+          } catch (e) {}
+          rebuildMakersFromProducts();
+          const coordCount = MAKERS.filter(hasValidCoords).length;
+          setExternalLoadNotice(false);
+          refreshAllDropdownsAndStats();
+          renderMapSection();
+          if (state.tab === "makers") renderMakers();
+          showToast(`makers.json を読み込みました（座標あり ${coordCount}件）`);
+        } catch (e) {
+          showToast("makers.json の読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function renderMapSection() {
+      const mapReady = ensureMap();
+      document.getElementById("mapRegionButtons").innerHTML = REGION_VIEWS.map(rv => `
+        <button data-map-reg="${rv.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${state.mapRegion === rv.id ? 'bg-[#1E242B] text-white border-[#1E242B]' : 'bg-white text-[#646E78] border-[#E4DDD0] hover:bg-[#F6F3EC]'}">
+          ${rv.label}
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-map-reg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mapRegion = btn.dataset.mapReg;
+          const rv = REGION_VIEWS.find(x => x.id === state.mapRegion);
+          if (rv && mapInstance) mapInstance.setView(rv.center, rv.zoom);
+          renderMapSection();
+        });
+      });
+
+      const totalWithCoords = MAKERS.filter(hasValidCoords).length;
+      const filtered = MAKERS.filter(m => {
+        if (!hasValidCoords(m)) return false;
+        if (state.mapRegion !== "all" && m.region !== state.mapRegion) return false;
+        if (state.mapCategory && !(m.categories || []).includes(state.mapCategory)) return false;
+        return true;
+      });
+
+      document.getElementById("mapPinCount").textContent = filtered.length + "件";
+      if (mapReady && mapMarkerGroup) {
+        mapMarkerGroup.clearLayers();
+      }
+      mapMarkers = {};
+
+      if (mapReady && mapMarkerGroup) {
+        filtered.forEach(m => {
+          const lat = Number(m.lat);
+          const lng = Number(m.lng);
+          const extUrl = getMakerExternalUrl(m);
+          const marker = L.marker([lat, lng]).addTo(mapMarkerGroup);
+          marker.bindPopup(`
+            <div style="min-width:190px">
+              <div style="font-size:11px;color:#9A722E;font-weight:600">${escapeHtml(m.region || "")}</div>
+              <div style="font-size:14px;font-weight:700;margin:2px 0">${escapeHtml(m.name || "")}</div>
+              <div style="font-size:11px;color:#646E78;margin-bottom:6px">${escapeHtml(m.prefecture || "")} ${escapeHtml(m.city || "")} ／ ${m.product_count || 0}銘柄</div>
+              <div style="font-size:11px;margin-bottom:8px">${escapeHtml((m.sample_products || []).join("・"))}</div>
+              <div style="display:flex;gap:8px;font-size:11px">
+                <a href="${extUrl}" target="_blank" rel="noopener noreferrer" style="color:#9A722E;font-weight:600;text-decoration:underline">${m.verified_url ? '公式HP' : 'Web検索'}</a>
+                <button onclick="openMakerModal('${m.maker_id}')" style="color:#1E242B;font-weight:600;text-decoration:underline;background:none;border:none;cursor:pointer;padding:0">収録銘柄</button>
+              </div>
+            </div>
+          `);
+          mapMarkers[m.maker_id] = marker;
+        });
+      }
+
+      const emptyHtml = (MAKERS.length > 0 && totalWithCoords === 0)
+        ? `<div class="p-6 text-center space-y-3">
+            <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 leading-relaxed">
+              座標データ（<strong>makers.json</strong>）が未読込のため、地図にピンを表示できません。<br>
+              同じフォルダに <code class="px-1 py-0.5 rounded bg-amber-100">makers.json</code> を配置するか、下のボタンから読み込んでください。
+            </div>
+            <button id="loadMakersJsonBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#9A722E] text-white text-xs font-semibold hover:bg-[#825E24] transition">makers.json を読み込む</button>
+          </div>`
+        : `<div class="p-6 text-center text-xs text-[#646E78]">該当する酒蔵がありません</div>`;
+
+      document.getElementById("mapMakerList").innerHTML = filtered.map(m => `
+        <button data-select-pin="${m.maker_id}" class="w-full text-left p-3 hover:bg-[#FAF8F4] transition">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-sm text-[#1E242B]">${escapeHtml(m.name)}</div>
+            <span class="text-[11px] text-[#646E78]">${m.product_count}銘柄</span>
+          </div>
+          <div class="text-xs text-[#646E78] mt-0.5">${escapeHtml(m.prefecture)} ${escapeHtml(m.city)}</div>
+        </button>
+      `).join("") || emptyHtml;
+
+      const loadMakersBtn = document.getElementById("loadMakersJsonBtn");
+      if (loadMakersBtn) {
+        loadMakersBtn.addEventListener("click", () => {
+          document.getElementById("makersJsonFileInput").click();
+        });
+      }
+
+      document.querySelectorAll("[data-select-pin]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = makerById(btn.dataset.selectPin);
+          if (m && hasValidCoords(m) && mapInstance && mapMarkers[m.maker_id]) {
+            mapInstance.setView([Number(m.lat), Number(m.lng)], Math.max(mapInstance.getZoom(), 11));
+            mapMarkers[m.maker_id].openPopup();
+          }
+        });
+      });
+    }
+
+    function focusMakerOnMap(makerId) {
+      const m = makerById(makerId);
+      if (!m || !hasValidCoords(m)) {
+        showToast("この酒蔵の座標データ（makers.json）が見つかりません");
+        return;
+      }
+      state.mapRegion = "all";
+      state.mapCategory = "";
+      document.getElementById("mapCategoryFilter").value = "";
+      switchTab("map");
+      setTimeout(() => {
+        if (mapInstance) {
+          mapInstance.invalidateSize();
+          mapInstance.setView([Number(m.lat), Number(m.lng)], 12);
+          if (mapMarkers[m.maker_id]) mapMarkers[m.maker_id].openPopup();
+        }
+      }, 180);
+    }
+
+    // KNOWLEDGE
+    function renderKnowledgeTable(caption, headers, rows) {
+      const capHtml = caption ? `<div class="text-xs font-semibold text-[#646E78] mb-2">${escapeHtml(caption)}</div>` : "";
+      return `
+        <div>
+          ${capHtml}
+          <div class="k-table-wrap">
+            <table class="k-table min-w-[540px]">
+              <thead>
+                <tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === 0 ? 'font-semibold text-[#1E242B] whitespace-nowrap' : ''}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKnowledgeBlock(b) {
+      if (b.type === "p") {
+        return `<p class="text-sm text-[#1E242B] k-prose">${escapeHtml(b.text)}</p>`;
+      }
+      if (b.type === "ul") {
+        return `<ul class="space-y-2 text-sm text-[#1E242B] k-prose list-disc pl-5">${b.items.map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ul>`;
+      }
+      if (b.type === "ol") {
+        return `<ol class="space-y-2 text-sm text-[#1E242B] k-prose list-decimal pl-5">${b.items.map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ol>`;
+      }
+      if (b.type === "callout") {
+        return `<div class="k-callout text-[#1E242B]">${escapeHtml(b.text)}</div>`;
+      }
+      if (b.type === "table") {
+        return renderKnowledgeTable(b.caption, b.headers, b.rows);
+      }
+      if (b.type === "quiz") {
+        return `
+          <div>
+            ${b.items.map(item => `
+              <details class="k-quiz-item">
+                <summary>
+                  <span class="font-medium">${escapeHtml(item.q)}</span>
+                  <span class="k-quiz-hint text-xs text-[#646E78] shrink-0 whitespace-nowrap pt-0.5">解答を開く</span>
+                </summary>
+                <div class="mt-2.5 ml-0 sm:ml-4 k-callout text-[#1E242B]">${escapeHtml(item.a)}</div>
+              </details>
+            `).join("")}
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function renderKnowledge() {
+      document.getElementById("knowledgeTabs").innerHTML = KNOWLEDGE_SECTIONS.map(k => {
+        const active = state.knowledgeTab === k.id;
+        return `
+          <button type="button" role="tab" aria-selected="${active ? 'true' : 'false'}" data-k-tab="${k.id}"
+            class="k-tab-btn px-3.5 py-3 text-xs sm:text-sm border-b-2 -mb-px ${active ? 'border-[#9A722E] text-[#7A581F] font-semibold' : 'border-transparent text-[#646E78] hover:text-[#1E242B] hover:border-[#D3C8B6]'}">
+            ${escapeHtml(k.label)}
+          </button>
+        `;
+      }).join("");
+
+      const sec = KNOWLEDGE_SECTIONS.find(k => k.id === state.knowledgeTab) || KNOWLEDGE_SECTIONS[0];
+      const jumpBtn = sec.categoryFilter
+        ? `<button type="button" data-k-jump="${escapeHtml(sec.categoryFilter)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#9A722E] text-[#7A581F] hover:bg-[#9A722E] hover:text-white text-xs font-semibold transition shrink-0">
+            「${escapeHtml(sec.categoryFilter)}」の銘柄を見る →
+          </button>`
+        : "";
+
+      const extraBasicsHtml = (sec.extraBasics || []).map(renderKnowledgeBlock).join("");
+      const detailsHtml = (sec.details || []).map(d => `
+        <details class="k-accordion">
+          <summary>
+            <div class="min-w-0">
+              <div class="text-sm sm:text-[15px] font-semibold text-[#1E242B]">${escapeHtml(d.title)}</div>
+              ${d.summary ? `<div class="text-xs text-[#646E78] mt-0.5 leading-relaxed">${escapeHtml(d.summary)}</div>` : ""}
+            </div>
+            <svg class="k-accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="k-accordion-body space-y-4">
+            ${(d.blocks || []).map(renderKnowledgeBlock).join("")}
+          </div>
+        </details>
+      `).join("");
+
+      document.getElementById("knowledgeContent").innerHTML = `
+        <article class="bg-white rounded-xl border border-[#E4DDD0] p-5 sm:p-8 space-y-8">
+          <!-- Always-visible Basics -->
+          <div class="space-y-6">
+            <header class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#EFEAE0]">
+              <div class="space-y-1.5">
+                ${sec.part ? `<div class="text-xs text-[#7A581F] font-medium">${escapeHtml(sec.part)} ・ 基礎知識（常時表示）</div>` : ""}
+                <h3 class="font-serif-jp text-xl sm:text-2xl font-bold text-[#1E242B] k-heading">${escapeHtml(sec.title)}</h3>
+              </div>
+              ${jumpBtn}
+            </header>
+
+            <p class="text-sm sm:text-[15px] text-[#1E242B] k-prose max-w-4xl">${escapeHtml(sec.intro)}</p>
+
+            ${renderKnowledgeTable(sec.tableCaption, sec.tableHeaders, sec.tableRows)}
+            ${extraBasicsHtml}
+
+            <div class="k-callout">
+              <div class="text-xs font-semibold text-[#7A581F] mb-1.5">押さえておきたい基本ポイント</div>
+              <ul class="space-y-1.5 text-sm text-[#1E242B] k-prose list-disc pl-5">
+                ${sec.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Collapsible Applied / Detailed Knowledge -->
+          <section class="pt-2 space-y-3" aria-label="応用・詳細な知識">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2.5">
+                <h4 class="font-serif-jp text-base sm:text-lg font-bold text-[#1E242B] k-heading">応用・詳細な知識</h4>
+                <span class="text-xs text-[#646E78]">${(sec.details || []).length}項目（クリックで開閉）</span>
+              </div>
+              <button type="button" id="kToggleAllBtn" class="text-xs font-semibold text-[#7A581F] hover:text-[#1E242B] underline underline-offset-4 transition">
+                すべて開く
+              </button>
+            </div>
+            <div id="kDetailsList">
+              ${detailsHtml}
+            </div>
+          </section>
+        </article>
+      `;
+
+      const toggleAllBtn = document.getElementById("kToggleAllBtn");
+      if (toggleAllBtn) {
+        const listEl = document.getElementById("kDetailsList");
+        const syncToggleLabel = () => {
+          const allDetails = [...listEl.querySelectorAll(":scope > details.k-accordion")];
+          const allOpen = allDetails.length > 0 && allDetails.every(el => el.open);
+          toggleAllBtn.textContent = allOpen ? "すべて閉じる" : "すべて開く";
+        };
+        toggleAllBtn.addEventListener("click", () => {
+          const allDetails = [...listEl.querySelectorAll(":scope > details.k-accordion")];
+          const shouldOpen = !allDetails.every(el => el.open);
+          allDetails.forEach(el => { el.open = shouldOpen; });
+          syncToggleLabel();
+        });
+        listEl.querySelectorAll(":scope > details.k-accordion").forEach(el => {
+          el.addEventListener("toggle", syncToggleLabel);
+        });
+      }
+
+      document.querySelectorAll("[data-k-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.knowledgeTab = btn.dataset.kTab;
+          renderKnowledge();
+        });
+      });
+      document.querySelectorAll("[data-k-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filters = {
+            search: "",
+            category: btn.dataset.kJump,
+            region: "",
+            status: "all",
+            sort: "id_asc",
+            priceActive: false,
+            priceMin: 0,
+            priceMax: 5000,
+            targetPrice: null
+          };
+          syncProductFilterInputs();
+          switchTab("products");
+        });
+      });
+    }
+
+    // MODALS
+    function openProductModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const m = makerById(p.maker_id);
+      const siblings = PRODUCTS.filter(x => x.maker_id === p.maker_id && x.id !== p.id).slice(0, 8);
+      const isFav = !!state.favs[p.id];
+      const memo = state.memos[p.id] || "";
+      const refP = getEffectiveRefPrice(p);
+      const extUrl = m ? getMakerExternalUrl(m) : "#";
+
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="text-xs font-mono text-[#646E78]">${p.id}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium border ${CAT_COLORS[p.category] || ''}">${escapeHtml(p.category)}</span>
+                ${p.needs_review ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">要確認データ</span>' : ''}
+              </div>
+              <h3 class="font-serif-jp text-xl sm:text-2xl font-bold">${escapeHtml(p.name)}</h3>
+            </div>
+            <button id="closeModalBtn" class="p-1.5 rounded-lg hover:bg-[#F6F3EC]"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          ${p.image_url ? `
+          <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#FAF8F4] rounded-2xl p-4 border border-[#EFEAE0]">
+            <div class="w-36 h-44 rounded-xl bg-white border border-[#E4DDD0] flex items-center justify-center overflow-hidden shrink-0">
+              <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-2" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden flex flex-col items-center justify-center text-[#B5A891] p-2 text-center">
+                <i data-lucide="wine" class="w-8 h-8 mb-1"></i>
+                <span class="text-[11px]">画像を読込できませんでした</span>
+              </div>
+            </div>
+            <div class="text-xs text-[#646E78] space-y-2 flex-1">
+              <div class="font-semibold text-[#1E242B]">収録商品画像</div>
+              <p>外部サイトの商品画像を参照しています。リンク切れや表示制限により読み込めない場合があります。</p>
+              <div class="flex flex-wrap gap-2">
+                ${p.image_source_url ? `<a href="${escapeHtml(p.image_source_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E4DDD0] text-[#1E242B] font-medium hover:border-[#9A722E]">画像出典 ↗</a>` : ''}
+                <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.name + ' ' + p.maker + ' お酒')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E4DDD0] text-[#646E78] hover:border-[#9A722E]">別画像を検索</a>
+              </div>
+            </div>
+          </div>
+          ` : `
+          <div class="flex items-center justify-between gap-3 bg-[#FAF8F4] rounded-xl px-4 py-3 border border-dashed border-[#E4DDD0]">
+            <div class="flex items-center gap-2.5 text-xs text-[#646E78]">
+              <i data-lucide="image-off" class="w-4 h-4 text-[#B5A891]"></i>
+              <span>商品画像は未登録です（CSVの「画像URL」列で追加できます）</span>
+            </div>
+            <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.name + ' ' + p.maker + ' お酒')}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-[#E4DDD0] text-xs font-medium text-[#1E242B] hover:border-[#9A722E]">画像検索</a>
+          </div>
+          `}
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">種類</div><div class="font-semibold mt-0.5">${escapeHtml(p.type)}</div></div>
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">容量</div><div class="font-semibold mt-0.5">${p.volume_ml ? p.volume_ml + 'ml' : '未入力（要確認）'}</div></div>
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">アルコール度数</div><div class="font-semibold mt-0.5">${p.abv !== null ? p.abv + '%' : '要確認'}</div></div>
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">税率</div><div class="font-semibold mt-0.5">${p.tax_rate}</div></div>
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">乙・甲区分</div><div class="font-semibold mt-0.5">${escapeHtml(p.distillation_class || '—')}</div></div>
+            <div class="bg-[#FAF8F4] rounded-xl p-3 border border-[#EFEAE0]"><div class="text-[11px] text-[#646E78]">原産国・産地</div><div class="font-semibold mt-0.5">${escapeHtml(p.origin || p.prefecture)}</div></div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <div><span class="text-[#646E78]">原料：</span>${escapeHtml(p.ingredients)}</div>
+            <div><span class="text-[#646E78]">味わい：</span>${escapeHtml(p.taste)}</div>
+            <div><span class="text-[#646E78]">備考：</span>${escapeHtml(p.notes || 'なし')}</div>
+          </div>
+
+          <div class="bg-[#F6F3EC] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-[#646E78]">醸造元・メーカー</div>
+              <div class="font-bold">${escapeHtml(p.maker)}</div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              ${m && m.lat !== null ? `<button onclick="closeModal();focusMakerOnMap('${m.maker_id}')" class="px-3 py-1.5 rounded-lg bg-white border border-[#E4DDD0] font-medium hover:bg-[#FAF8F4]">地図で見る</button>` : ''}
+              <a href="${extUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#1E242B] text-white font-medium hover:bg-[#2F3742]">${m && m.verified_url ? '公式HP' : 'Web検索'}</a>
+            </div>
+          </div>
+
+          <div class="bg-[#FAF8F4] rounded-xl p-4 border border-[#EFEAE0] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-[#646E78]">参考価格（任意記録・ブラウザに保存）</label>
+              ${refP.price !== null ? `<span class="text-sm font-bold text-[#9A722E]">${formatYen(refP.price)}</span>` : '<span class="text-xs text-[#646E78]">未設定</span>'}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="modalRefPriceInput" type="number" min="0" step="1" value="${refP.price !== null ? refP.price : ''}" placeholder="金額（円）例: 2200" class="px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40" />
+              <input id="modalRefPriceNoteInput" type="text" value="${escapeHtml(refP.note)}" placeholder="メモ 例: 希望小売・税込・2026年時点" class="sm:col-span-2 px-3 py-2 rounded-lg border border-[#E4DDD0] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="saveRefPriceBtn" class="px-4 py-1.5 rounded-lg bg-[#1E242B] hover:bg-[#2F3742] text-white text-xs font-semibold transition">参考価格を保存</button>
+              <button id="clearRefPriceBtn" class="px-3 py-1.5 rounded-lg bg-white border border-[#E4DDD0] hover:bg-[#F6F3EC] text-[#646E78] text-xs font-medium transition">クリア</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-[#646E78]">個人メモ・確認記録（ブラウザに自動保存）</label>
+              <button id="modalFavBtn" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border border-[#E4DDD0] hover:bg-[#F6F3EC]">
+                <i data-lucide="star" class="w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-slate-400'}"></i>
+                ${isFav ? 'お気に入り済み' : 'お気に入りに追加'}
+              </button>
+            </div>
+            <textarea id="modalMemoInput" rows="3" placeholder="例：次は720mlを購入／ロックが美味しかった／ラベル表記を確認済み" class="w-full p-3 rounded-xl border border-[#E4DDD0] text-sm focus:outline-none focus:ring-2 focus:ring-[#9A722E]/40">${escapeHtml(memo)}</textarea>
+            <button id="saveMemoBtn" class="px-4 py-2 rounded-xl bg-[#9A722E] hover:bg-[#825F23] text-white text-xs font-semibold transition">メモを保存</button>
+          </div>
+
+          ${siblings.length ? `
+          <div class="space-y-2 pt-2 border-t border-[#EFEAE0]">
+            <div class="text-xs font-bold text-[#646E78]">同じ醸造元・メーカーの別銘柄</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${siblings.map(s => `<button onclick="openProductModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F4] border border-[#E4DDD0] text-xs hover:border-[#9A722E]">${escapeHtml(s.name)} ${s.volume_ml ? '('+s.volume_ml+'ml)' : ''}</button>`).join("")}
+            </div>
+          </div>` : ''}
+        </div>
+      `;
+
+      document.getElementById("detailModal").classList.remove("hidden");
+      document.getElementById("detailModal").classList.add("flex");
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("modalFavBtn").onclick = () => {
+        state.favs[p.id] = !state.favs[p.id];
+        saveLocal();
+        openProductModal(p.id);
+        if (state.tab === "products") renderProducts();
+        if (state.tab === "home") renderHome();
+      };
+      document.getElementById("saveRefPriceBtn").onclick = () => {
+        const raw = document.getElementById("modalRefPriceInput").value.trim();
+        const note = document.getElementById("modalRefPriceNoteInput").value.trim();
+        if (raw === "" && note === "") {
+          delete state.refPrices[p.id];
+          saveLocal();
+          showToast("参考価格をクリアしました");
+        } else {
+          const val = raw === "" ? null : Math.max(0, Math.round(Number(raw)));
+          if (raw !== "" && !Number.isFinite(val)) {
+            showToast("金額は数値で入力してください");
+            return;
+          }
+          state.refPrices[p.id] = { price: val, note };
+          saveLocal();
+          showToast("参考価格を保存しました");
+        }
+        openProductModal(p.id);
+        if (state.tab === "products") renderProducts();
+      };
+      document.getElementById("clearRefPriceBtn").onclick = () => {
+        state.refPrices[p.id] = { price: null, note: "" };
+        saveLocal();
+        openProductModal(p.id);
+        if (state.tab === "products") renderProducts();
+        showToast("参考価格をクリアしました");
+      };
+      document.getElementById("saveMemoBtn").onclick = () => {
+        state.memos[p.id] = document.getElementById("modalMemoInput").value;
+        saveLocal();
+        showToast("メモを保存しました");
+        if (state.tab === "products") renderProducts();
+      };
+      lucide.createIcons();
+    }
+
+    function openMakerModal(makerId) {
+      const m = makerById(makerId);
+      if (!m) return;
+      const items = PRODUCTS.filter(p => p.maker_id === makerId);
+      const extUrl = getMakerExternalUrl(m);
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[#F6F3EC] text-[#7A581F]">${escapeHtml(m.region)}</span>
+              <h3 class="font-serif-jp text-xl font-bold mt-1">${escapeHtml(m.name)}</h3>
+              <div class="text-xs text-[#646E78]">${escapeHtml(m.prefecture)} ${escapeHtml(m.city !== '未設定' ? m.city : '')}</div>
+            </div>
+            <button id="closeModalBtn" class="p-1.5 rounded-lg hover:bg-[#F6F3EC]"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-sm leading-relaxed text-[#1E242B]">${escapeHtml(m.description)}</p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <a href="${extUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-[#1E242B] text-white font-semibold hover:bg-[#2F3742]">${m.verified_url ? '公式サイトを開く' : 'Googleで公式サイトを検索'}</a>
+            ${m.lat !== null ? `<button onclick="closeModal();focusMakerOnMap('${m.maker_id}')" class="px-3.5 py-2 rounded-lg border border-[#E4DDD0] font-semibold hover:bg-[#F6F3EC]">地図で位置を見る</button>` : ''}
+          </div>
+          <div class="space-y-2 pt-3 border-t border-[#EFEAE0]">
+            <div class="text-xs font-bold text-[#646E78]">収録銘柄（${items.length}件）</div>
+            <div class="divide-y divide-[#EFEAE0] border border-[#E4DDD0] rounded-xl overflow-hidden">
+              ${items.map(p => `
+                <button onclick="openProductModal('${p.id}')" class="w-full text-left px-3.5 py-2.5 bg-white hover:bg-[#FAF8F4] flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span class="font-semibold text-sm text-[#1E242B]">${escapeHtml(p.name)}</span>
+                    <span class="ml-1.5 text-[#646E78]">${escapeHtml(p.type)}</span>
+                  </div>
+                  <div class="text-[#646E78] shrink-0">${p.volume_ml ? p.volume_ml + 'ml' : '未入力'} ／ ${p.abv !== null ? p.abv + '%' : '要確認'}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.remove("hidden");
+      document.getElementById("detailModal").classList.add("flex");
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+      document.getElementById("detailModal").classList.remove("flex");
+    }
+
+    // EXPORT
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJson() {
+      const payload = PRODUCTS.map(p => { const rp = getEffectiveRefPrice(p); return { ...p, reference_price: rp.price, reference_price_note: rp.note || null, favorite: !!state.favs[p.id], personal_memo: state.memos[p.id] || "" }; });
+      downloadFile("sake_database_export.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      showToast("JSON（メモ・お気に入り付き）を書き出しました");
+    }
+
+    function exportCsv() {
+      const headers = ["id","商品名","カテゴリ","種類","税率","容量(ml)","アルコール度数(%)","醸造元・メーカー","原産国","乙・甲","原料","味","備考","画像URL","画像出典URL","参考価格(円)","参考価格メモ","お気に入り","個人メモ"];
+      const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const lines = [headers.join(",")];
+      PRODUCTS.forEach(p => {
+        const rp = getEffectiveRefPrice(p);
+        lines.push([p.id, p.name, p.category, p.type, p.tax_rate, p.volume_ml ?? "", p.abv ?? "", p.maker, p.origin ?? "", p.distillation_class ?? "", p.ingredients, p.taste, p.notes ?? "", p.image_url ?? "", p.image_source_url ?? "", rp.price ?? "", rp.note ?? "", state.favs[p.id] ? "1" : "", state.memos[p.id] || ""].map(esc).join(","));
+      });
+      downloadFile("sake_database_export.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+      showToast("CSV（メモ・お気に入り付き）を書き出しました");
+    }
+
+    // Wire events
+    window.addEventListener("DOMContentLoaded", () => {
+      initDropdowns();
+      document.getElementById("brandHomeBtn").addEventListener("click", () => switchTab("home"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll("[data-goto-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab)));
+      document.querySelectorAll("[data-filter-review]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filters = { search: "", category: "", region: "", status: btn.dataset.filterReview, sort: "id_asc", priceActive: false, priceMin: 0, priceMax: getPriceBounds().max, targetPrice: null };
+          syncProductFilterInputs();
+          switchTab("products");
+        });
+      });
+
+      document.getElementById("heroSearchBtn").addEventListener("click", () => {
+        state.filters.search = document.getElementById("heroSearchInput").value;
+        syncProductFilterInputs();
+        switchTab("products");
+      });
+      document.getElementById("heroSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("heroSearchBtn").click();
+      });
+
+      document.getElementById("prodSearch").addEventListener("input", (e) => { state.filters.search = e.target.value; renderProducts(); });
+      document.getElementById("prodCategory").addEventListener("change", (e) => { state.filters.category = e.target.value; renderProducts(); });
+      document.getElementById("prodRegion").addEventListener("change", (e) => { state.filters.region = e.target.value; renderProducts(); });
+      document.getElementById("prodStatus").addEventListener("change", (e) => { state.filters.status = e.target.value; renderProducts(); });
+      document.getElementById("prodSort").addEventListener("change", (e) => { state.filters.sort = e.target.value; renderProducts(); });
+      document.getElementById("viewModeCard").addEventListener("click", () => { state.viewMode = "card"; renderProducts(); });
+      document.getElementById("viewModeTable").addEventListener("click", () => { state.viewMode = "table"; renderProducts(); });
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.filters = { search: "", category: "", region: "", status: "all", sort: "id_asc", priceActive: false, priceMin: 0, priceMax: getPriceBounds().max, targetPrice: null };
+        syncProductFilterInputs();
+        renderProducts();
+      });
+
+      document.getElementById("priceFilterActive").addEventListener("change", (e) => {
+        state.filters.priceActive = e.target.checked;
+        renderProducts();
+      });
+      document.getElementById("priceMinSlider").addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        state.filters.priceMin = Math.min(val, state.filters.priceMax);
+        state.filters.priceActive = true;
+        state.filters.targetPrice = null;
+        renderProducts();
+      });
+      document.getElementById("priceMaxSlider").addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        state.filters.priceMax = Math.max(val, state.filters.priceMin);
+        state.filters.priceActive = true;
+        state.filters.targetPrice = null;
+        renderProducts();
+      });
+      document.getElementById("targetPriceInput").addEventListener("input", (e) => {
+        const raw = e.target.value.trim();
+        if (raw === "") {
+          state.filters.targetPrice = null;
+          renderProducts();
+          return;
+        }
+        const t = Math.max(0, Math.round(Number(raw)));
+        if (!Number.isFinite(t)) return;
+        const bounds = getPriceBounds();
+        state.filters.targetPrice = t;
+        state.filters.priceMin = Math.max(bounds.min, Math.floor((t - 500) / 100) * 100);
+        state.filters.priceMax = Math.min(bounds.max, Math.ceil((t + 500) / 100) * 100);
+        state.filters.priceActive = true;
+        renderProducts();
+      });
+      document.querySelectorAll("[data-price-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = Number(btn.dataset.pricePreset);
+          const bounds = getPriceBounds();
+          state.filters.targetPrice = t;
+          state.filters.priceMin = Math.max(bounds.min, t - 500);
+          state.filters.priceMax = Math.min(bounds.max, t + 500);
+          state.filters.priceActive = true;
+          renderProducts();
+        });
+      });
+      document.getElementById("resetPriceFilterBtn").addEventListener("click", () => {
+        const bounds = getPriceBounds();
+        state.filters.priceActive = false;
+        state.filters.priceMin = bounds.min;
+        state.filters.priceMax = bounds.max;
+        state.filters.targetPrice = null;
+        syncProductFilterInputs();
+        renderProducts();
+      });
+
+      document.getElementById("makerSearch").addEventListener("input", (e) => { state.makerFilters.search = e.target.value; renderMakers(); });
+      document.getElementById("makerRegion").addEventListener("change", (e) => { state.makerFilters.region = e.target.value; renderMakers(); });
+      document.getElementById("mapCategoryFilter").addEventListener("change", (e) => { state.mapCategory = e.target.value; renderMapSection(); });
+      document.getElementById("makersJsonFileInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleMakersJsonFile(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+
+      document.getElementById("detailModal").addEventListener("click", (e) => {
+        if (e.target.id === "detailModal") closeModal();
+      });
+
+      document.getElementById("openImportBtn").addEventListener("click", openImportModal);
+      document.getElementById("prodImportBtn").addEventListener("click", openImportModal);
+      document.getElementById("homeImportBtn").addEventListener("click", openImportModal);
+      document.getElementById("closeImportModalBtn").addEventListener("click", closeImportModal);
+      document.getElementById("cancelImportBtn").addEventListener("click", closeImportModal);
+      document.getElementById("applyImportBtn").addEventListener("click", applyPendingImport);
+      document.getElementById("resetDataBtn").addEventListener("click", resetToInitialData);
+      document.getElementById("modalResetDataBtn").addEventListener("click", resetToInitialData);
+      document.getElementById("importModal").addEventListener("click", (e) => {
+        if (e.target.id === "importModal") closeImportModal();
+      });
+      document.querySelectorAll('input[name="importMode"]').forEach(r => {
+        r.addEventListener("change", refreshImportPreview);
+      });
+      document.getElementById("csvFileInput").addEventListener("change", (e) => {
+        handleCsvFile(e.target.files[0]);
+      });
+      const dz = document.getElementById("csvDropZone");
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("border-[#9A722E]", "bg-[#F2E9D6]"); });
+      dz.addEventListener("dragleave", () => { dz.classList.remove("border-[#9A722E]", "bg-[#F2E9D6]"); });
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("border-[#9A722E]", "bg-[#F2E9D6]");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCsvFile(e.dataTransfer.files[0]);
+      });
+
+      const retryBtn = document.getElementById("retryExternalLoadBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => loadExternalData({ preferLocalStorage: false, notify: true }));
+      }
+      const noticeImportBtn = document.getElementById("noticeImportBtn");
+      if (noticeImportBtn) {
+        noticeImportBtn.addEventListener("click", openImportModal);
+      }
+
+      refreshAllDropdownsAndStats();
+      renderHome();
+      lucide.createIcons();
+      loadExternalData({ preferLocalStorage: true, notify: false }).then(() => {
+        lucide.createIcons();
+      });
+    });
+  </script>
+</body>
+</html>
